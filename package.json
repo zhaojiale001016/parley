@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "bin": {
-    "parley": "./dist/cli.js"
+    "parley": "dist/cli.js"
   },
   "scripts": {
     "dev": "tsx src/cli.ts",
@@ -33,7 +33,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/zhaojiale001016/parley"
+    "url": "git+https://github.com/zhaojiale001016/parley.git"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
