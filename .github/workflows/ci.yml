@@ -50,11 +50,12 @@ jobs:
           fi
           oasdiff --version
 
-      # windows runners flake on EPERM rmdir (file-locking by indexer/av);
-      # one retry absorbs it — observed in the wild on this repo
-      - name: npm ci
-        shell: bash
-        run: npm ci || { echo "npm ci failed, retrying once after cleanup"; sleep 5; rm -rf node_modules 2>/dev/null; npm ci; }
+      # --ignore-scripts: better-sqlite3 ships N-API prebuilds for every
+      # platform inside its npm tarball (verified: loads and works without
+      # any install script), and all other deps are pure js. skipping scripts
+      # eliminates the entire node-gyp/VS-detection failure class on windows
+      # runners AND makes ci dramatically faster.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx tsc --noEmit
       - run: npm run build
       - run: npx vitest run
