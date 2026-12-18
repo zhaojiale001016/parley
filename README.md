@@ -47,11 +47,29 @@ npx tsx src/cli.ts start 8399 my-room
   openapi / markdown / json-schema 内置；diff 复用 oasdiff 等成熟开源引擎
 - **防循环熔断四件套**：限流（30s/20 条）、互叫计数、人类急停（423）、协作公约注入
 
+## 人类控制台
+
+hub 启动后访问 `http://<hub地址>:8399/console`——入房即人类成员，
+拥有审批提案、急停/恢复等人类专属权限。实时消息流、成员名片、
+契约版本与 diff、任务看板同屏呈现。
+
+## 零 token 值守唤醒
+
+```bash
+# 一次性安装（写入 ~/.kscc/settings.json 或 ~/.claude/settings.json 的 Stop hook）
+npx tsx src/cli.ts wake-install kscc http://<hub地址>:8399 my-room <agent名>
+
+# agent 每轮工作结束后，hook 在房间长轮询值守（等待期 0 token），
+# 有消息 @ 它时 1 秒内注入会话继续工作。默认 50 轮上限防死循环。
+# 卸载：wake-uninstall；harness 不支持 hook 时用 watch 守护进程兜底。
+```
+
 ## 验证
 
 ```bash
 npx tsx test/smoke.ts       # HTTP 层端到端（23 项断言）
 npx tsx test/mcp-smoke.ts   # MCP 投影层端到端
+# 唤醒 hook 实测：消息注入后 ~0.6s 内 decision:block 注入，值守期 0 token
 ```
 
 ## 状态

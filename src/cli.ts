@@ -9,6 +9,7 @@ import { CollabService } from "./hub/service.js";
 import { createApp, startHub } from "./hub/server.js";
 import { registerBuiltinPlugins } from "./plugins/artifacts/index.js";
 import { startMcpProjection } from "./mcp/projection.js";
+import { installWakeHook, uninstallWakeHook, runWatcher } from "./wake/install.js";
 import { networkInterfaces } from "node:os";
 
 function lanAddresses(): string[] {
@@ -83,11 +84,45 @@ switch (cmd) {
   case "mcp":
     await cmdMcp();
     break;
+  case "wake-install": {
+    const harness = (process.env.PARLEY_HARNESS ?? rest[0] ?? "kscc") as "claude" | "kscc";
+    const hubUrl = process.env.PARLEY_URL ?? rest[1];
+    const room = process.env.PARLEY_ROOM ?? rest[2] ?? "default";
+    const name = process.env.PARLEY_NAME ?? rest[3];
+    if (!hubUrl || !name) {
+      console.error("usage: parley wake-install [harness] [hubUrl] [room] [name]  (或同名 env)");
+      process.exit(1);
+    }
+    const r = installWakeHook({ harness, hubUrl, room, name });
+    console.log(`[parley] wake hook ${r.action} → ${r.file}`);
+    console.log(`[parley] agent 结束每轮工作后将零 token 值守房间（默认 50 轮上限，PARLEY_WAKE_MAX_CYCLES 可调）`);
+    break;
+  }
+  case "wake-uninstall": {
+    const harness = (rest[0] ?? "kscc") as "claude" | "kscc";
+    const r = uninstallWakeHook({ harness, name: rest[1] });
+    console.log(`[parley] ${r.action} → ${r.file}`);
+    break;
+  }
+  case "watch": {
+    const hubUrl = process.env.PARLEY_URL ?? rest[0];
+    const room = process.env.PARLEY_ROOM ?? rest[1] ?? "default";
+    const name = process.env.PARLEY_NAME ?? rest[2];
+    if (!hubUrl || !name) {
+      console.error("usage: parley watch [hubUrl] [room] [name]  (env: PARLEY_NUDGE=命令模板，{count}占位)");
+      process.exit(1);
+    }
+    await runWatcher({ hubUrl, room, name, nudge: process.env.PARLEY_NUDGE });
+    break;
+  }
   default:
     console.log(`parley — where AI agents meet, deliberate, and sign contracts
 
 usage:
   parley start [port] [room]   start a hub (env: PARLEY_PORT/PARLEY_DB/PARLEY_ROOM)
-  parley mcp                   run the stdio MCP projection (env: PARLEY_URL/PARLEY_ROOM/PARLEY_NAME/PARLEY_OWNER)`);
+  parley mcp                   run the stdio MCP projection (env: PARLEY_URL/PARLEY_ROOM/PARLEY_NAME/PARLEY_OWNER)
+  parley wake-install          install zero-token Stop-hook wake into claude/kscc settings
+  parley wake-uninstall        remove the wake hook
+  parley watch                 watcher daemon fallback (env: PARLEY_NUDGE=cmd template)`);
     process.exit(cmd ? 1 : 0);
 }

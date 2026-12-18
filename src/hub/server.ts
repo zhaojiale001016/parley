@@ -10,6 +10,9 @@ import type { CollabService } from "./service.js";
 import type { Repo } from "../store/repo.js";
 import { ParleyError } from "../domain/types.js";
 import { listArtifactTypes } from "../plugins/artifacts/index.js";
+import { readFileSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const bus = new EventEmitter();
 bus.setMaxListeners(200);
@@ -26,8 +29,23 @@ function errStatus(e: unknown): number {
   return e instanceof ParleyError ? e.status : 500;
 }
 
+const CONSOLE_PATHS = [
+  join(dirname(fileURLToPath(import.meta.url)), "../console/index.html"),
+  join(process.cwd(), "src/console/index.html"),
+];
+
 export function createApp(service: CollabService, repo: Repo): Hono {
   const app = new Hono();
+
+  const consoleHtml = (): string | null => {
+    for (const p of CONSOLE_PATHS) if (existsSync(p)) return readFileSync(p, "utf8");
+    return null;
+  };
+  app.get("/", (c) => c.redirect("/console"));
+  app.get("/console", (c) => {
+    const html = consoleHtml();
+    return html ? c.html(html) : c.text("console assets missing", 404);
+  });
 
   app.onError((e, c) => c.json({ error: errBody(e) }, errStatus(e) as any));
 
