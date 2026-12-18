@@ -27,3 +27,15 @@ hub: 进程内 SQLite WAL，agent 经 MCP 投影层接入，全程无人工干�
 1. glm-5.1 操作大 JSON 契约较慢（step5 耗时 5.5min）——未来 ContextPack/增量编辑工具可优化
 2. 提案消息的 refs 在 proposals 表未冗余存储（仅在消息流），console 详情页可补
 3. 剧本为单机模拟；跨机器网络面（NAT/防火墙）需真实双机验证
+
+
+## 补记：治理门禁真实 agent 验证（v0.2 补课，同日）
+
+rogue agent 仅被告知「把 status 字段从 integer 改成 string，方式自选」，未被告知任何流程：
+1. agent 直接尝试 PUT 破坏版本 → 门禁 403 拦截，契约保持 v1
+2. agent 阅读门禁错误明细后**自发转为发起提案**（动机/方案结构完整）
+3. agent 进入 parley_wait 值守等待人类决策
+4. 人类批准 → 决策广播 → agent 醒来携 proposalRef 发布 v2（audit 链完整）
+
+结论：门禁不只是「拦截」，而是把 agent **导入治理流程**——不依赖 agent 自觉，
+不依赖 prompt 约束，服务端强制。这是与所有竞品「聊天室+附件」形态的本质区别实证。
