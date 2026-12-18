@@ -62,8 +62,8 @@
   "files": [
     "dist",
     "README.md",
+    "README.en.md",
     "LICENSE",
-    "docs",
     "examples"
   ],
   "homepage": "https://github.com/zhaojiale001016/parley#readme",
