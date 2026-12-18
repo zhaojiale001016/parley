@@ -1,0 +1,102 @@
+[
+  {
+    "name": "01-remove-endpoint",
+    "expect_breaking": true,
+    "note": "删除端点"
+  },
+  {
+    "name": "02-remove-response-field",
+    "expect_breaking": true,
+    "note": "删除响应字段"
+  },
+  {
+    "name": "03-response-field-type-change",
+    "expect_breaking": true,
+    "note": "响应字段类型 number→string"
+  },
+  {
+    "name": "04-add-required-request-param",
+    "expect_breaking": true,
+    "note": "新增必填请求参数"
+  },
+  {
+    "name": "05-optional-to-required",
+    "expect_breaking": true,
+    "note": "请求参数可选转必填"
+  },
+  {
+    "name": "06-request-enum-narrow",
+    "expect_breaking": true,
+    "note": "请求枚举收窄"
+  },
+  {
+    "name": "07-response-enum-expand",
+    "expect_breaking": true,
+    "note": "响应枚举扩张（客户端不认识新值）"
+  },
+  {
+    "name": "08-requestbody-add-required-prop",
+    "expect_breaking": true,
+    "note": "请求体新增必填属性"
+  },
+  {
+    "name": "09-param-type-change",
+    "expect_breaking": true,
+    "note": "参数类型变更"
+  },
+  {
+    "name": "10-param-in-change",
+    "expect_breaking": true,
+    "note": "参数位置 header→query"
+  },
+  {
+    "name": "11-remove-response-code",
+    "expect_breaking": true,
+    "note": "删除错误响应码（语义收窄）"
+  },
+  {
+    "name": "12-add-endpoint",
+    "expect_breaking": false,
+    "note": "新增端点"
+  },
+  {
+    "name": "13-add-optional-param",
+    "expect_breaking": false,
+    "note": "新增可选请求参数"
+  },
+  {
+    "name": "14-add-response-field",
+    "expect_breaking": false,
+    "note": "新增响应字段"
+  },
+  {
+    "name": "15-request-enum-expand",
+    "expect_breaking": false,
+    "note": "请求枚举扩张（服务端接受更多）"
+  },
+  {
+    "name": "16-doc-only-change",
+    "expect_breaking": false,
+    "note": "纯文档文案变更"
+  },
+  {
+    "name": "17-requestbody-add-optional-prop",
+    "expect_breaking": false,
+    "note": "请求体新增可选属性"
+  },
+  {
+    "name": "18-nested-ref-change",
+    "expect_breaking": true,
+    "note": "$ref/allOf 嵌套内部字段类型变更"
+  },
+  {
+    "name": "19-required-order-noise",
+    "expect_breaking": false,
+    "note": "required 数组顺序变化（噪声，非变更）"
+  },
+  {
+    "name": "20-field-rename",
+    "expect_breaking": true,
+    "note": "字段重命名=删除+新增（应以 breaking 检出）"
+  }
+]

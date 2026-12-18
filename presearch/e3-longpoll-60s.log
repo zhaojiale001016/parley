@@ -1,0 +1,2 @@
+wait_test returned after 60.0s (requested 60s)
+=== 60s 端到端总耗时: 70s ===

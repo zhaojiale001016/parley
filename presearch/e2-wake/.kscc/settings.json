@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"/Users/zhaojiale/Desktop/work-code/\u4e2a\u4eba\u7eaf\u73a9/\u534f\u4f5c\u5de5\u4f5c\u53f0/presearch/e2-wake/wake_hook_lp.mjs\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

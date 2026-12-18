@@ -10,6 +10,7 @@ import { createApp, startHub } from "./hub/server.js";
 import { registerBuiltinPlugins } from "./plugins/artifacts/index.js";
 import { startMcpProjection } from "./mcp/projection.js";
 import { installWakeHook, uninstallWakeHook, runWatcher } from "./wake/install.js";
+import { loadExternalPlugins, ensurePluginDir, defaultPluginDir } from "./plugins/loader.js";
 import { networkInterfaces } from "node:os";
 
 function lanAddresses(): string[] {
@@ -24,6 +25,9 @@ function lanAddresses(): string[] {
 
 async function cmdStart(port: number, dbPath: string, roomName: string): Promise<void> {
   registerBuiltinPlugins();
+  const ext = await loadExternalPlugins();
+  for (const l of ext.loaded) console.log(`[parley] external artifact type loaded: ${l}`);
+  for (const f of ext.failed) console.warn(`[parley] plugin ${f.file} skipped: ${f.error}`);
   const db = openDb(dbPath);
   const repo = new Repo(db);
   if (!repo.listRooms().find((r) => r.name === roomName)) {
@@ -98,6 +102,36 @@ switch (cmd) {
     console.log(`[parley] agent 结束每轮工作后将零 token 值守房间（默认 50 轮上限，PARLEY_WAKE_MAX_CYCLES 可调）`);
     break;
   }
+  case "plugin": {
+    const sub = rest[0];
+    const dir = ensurePluginDir();
+    if (sub === "install") {
+      const src = rest[1];
+      if (!src) { console.error("usage: parley plugin install <path-to.mjs>"); process.exit(1); }
+      const { copyFileSync } = await import("node:fs");
+      const { basename } = await import("node:path");
+      copyFileSync(src, `${dir}/${basename(src)}`);
+      console.log(`[parley] plugin installed → ${dir}/${basename(src)}（下次 parley start 生效）`);
+    } else if (sub === "remove") {
+      const file = rest[1];
+      if (!file) { console.error("usage: parley plugin remove <filename>"); process.exit(1); }
+      const { rmSync, existsSync } = await import("node:fs");
+      const p = `${dir}/${file}`;
+      if (!existsSync(p)) { console.error(`[parley] no such plugin file: ${p}`); process.exit(1); }
+      rmSync(p);
+      console.log(`[parley] plugin removed: ${file}`);
+    } else if (sub === "list" || !sub) {
+      const { readdirSync } = await import("node:fs");
+      const files = readdirSync(dir).filter((f) => /\.(mjs|js)$/.test(f));
+      console.log(`plugin dir: ${dir}`);
+      if (!files.length) console.log("  （空——示例见 parley 仓库 examples/plugins/）");
+      for (const f of files) console.log(`  ${f}`);
+    } else {
+      console.error("usage: parley plugin [list|install <file>|remove <file>]");
+      process.exit(1);
+    }
+    break;
+  }
   case "discover": {
     // browse the LAN for parley hubs (mDNS _parley._tcp.local)
     console.log("[parley] scanning LAN for 5s…");
@@ -150,6 +184,7 @@ usage:
   parley wake-install          install zero-token Stop-hook wake into claude/kscc settings
   parley wake-uninstall        remove the wake hook
   parley watch                 watcher daemon fallback (env: PARLEY_NUDGE=cmd template)
-  parley discover              scan the LAN for parley hubs (mDNS)`);
+  parley discover              scan the LAN for parley hubs (mDNS)
+  parley plugin list|install|remove   manage external artifact-type plugins`);
     process.exit(cmd ? 1 : 0);
 }

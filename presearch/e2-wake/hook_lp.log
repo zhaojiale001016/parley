@@ -1,0 +1,4 @@
+2026-12-18T07:07:50.641Z FIRED long-poll start
+2026-12-18T07:08:07.699Z BLOCK after 17058ms, injecting 1 msg(s)
+2026-12-18T07:08:14.871Z FIRED long-poll start
+2026-12-18T07:10:05.021Z ALLOW after 110150ms budget exhausted

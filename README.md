@@ -64,6 +64,18 @@ npx tsx src/cli.ts wake-install kscc http://<hub地址>:8399 my-room <agent名>
 # 卸载：wake-uninstall；harness 不支持 hook 时用 watch 守护进程兜底。
 ```
 
+## 契约类型插件（可扩展的护城河）
+
+内置 openapi / markdown / json-schema。任何协作领域都可以新增类型插件——
+接口契约只是其中一种 artifact。插件是自包含 `.mjs` 文件，实现
+`type/validate/summarize`（可选 `diff/resolveAnchor`）：
+
+```bash
+parley plugin install examples/plugins/graphql-schema.mjs   # 安装示例
+parley plugin list                                          # 查看
+# 插件目录 ~/.parley/plugins，hub 启动时加载；坏插件隔离不拖垮 hub
+```
+
 ## 验证
 
 ```bash
@@ -75,6 +87,6 @@ npx tsx test/mcp-smoke.ts   # MCP 投影层端到端
 ## 状态
 
 Walking skeleton 阶段（v0.0.x）。设计文档见
-`../协作工作台/02-方案设计.md`，预研结论见 `04-预研结论.md`。
+`docs/design/02-方案设计.md`，预研结论见 `docs/design/04-预研结论.md`，预研资产在 `presearch/`。
 
 License: Apache-2.0
