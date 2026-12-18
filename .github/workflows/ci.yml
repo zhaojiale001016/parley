@@ -50,7 +50,11 @@ jobs:
           fi
           oasdiff --version
 
-      - run: npm ci
+      # windows runners flake on EPERM rmdir (file-locking by indexer/av);
+      # one retry absorbs it — observed in the wild on this repo
+      - name: npm ci
+        shell: bash
+        run: npm ci || { echo "npm ci failed, retrying once after cleanup"; sleep 5; rm -rf node_modules 2>/dev/null; npm ci; }
       - run: npx tsc --noEmit
       - run: npm run build
       - run: npx vitest run
