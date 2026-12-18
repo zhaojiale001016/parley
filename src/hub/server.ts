@@ -57,11 +57,22 @@ export function createApp(service: CollabService, repo: Repo): Hono {
     const room = repo.createRoom(body.name ?? "default", body.governance === "open" ? "open" : "strict");
     return c.json(room, 201);
   });
-  app.get("/api/rooms", (c) => c.json(repo.listRooms()));
+  app.get("/api/rooms", (c) => c.json(repo.listRooms().map(({ inviteCode: _i, ...r }) => r)));
+  // invite code visible to members only (for sharing with remote collaborators)
+  app.get("/api/rooms/:id/invite", (c) => {
+    auth(c);
+    return c.json({ inviteCode: repo.getRoom(c.req.param("id")).inviteCode });
+  });
 
   // ---------- join ----------
   app.post("/api/rooms/:id/join", async (c) => {
     const body = await c.req.json() as any;
+    // relay-arriving traffic must prove the invite code — LAN trust model does not scale to the open internet
+    if (c.req.header("x-parley-via") === "relay") {
+      const room = repo.getRoom(c.req.param("id"));
+      if (!body.inviteCode || body.inviteCode !== room.inviteCode)
+        throw new ParleyError("invite_required", "joining via relay requires the room invite code (ask the room owner — console shows it after joining locally)", 403);
+    }
     const { member, apiKey } = repo.joinRoom(c.req.param("id"), {
       kind: body.kind ?? "agent", name: body.name, owner: body.owner,
       harness: body.harness, profile: body.profile,

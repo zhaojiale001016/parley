@@ -125,6 +125,7 @@ export interface Room {
   paused: boolean;             // emergency stop: only humans may speak (423)
   /** strict: breaking artifact changes require an approved proposal; open: no gate */
   governance: "strict" | "open";
+  inviteCode: string;          // required for joins arriving via relay
 }
 
 // ---------- Semantic diff (artifact type plugin output) ----------

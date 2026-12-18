@@ -11,6 +11,8 @@ import { registerBuiltinPlugins } from "./plugins/artifacts/index.js";
 import { startMcpProjection } from "./mcp/projection.js";
 import { installWakeHook, uninstallWakeHook, runWatcher } from "./wake/install.js";
 import { loadExternalPlugins, ensurePluginDir, defaultPluginDir } from "./plugins/loader.js";
+import { startRelay } from "./relay/server.js";
+import { connectTunnel } from "./relay/client.js";
 import { networkInterfaces } from "node:os";
 
 function lanAddresses(): string[] {
@@ -47,6 +49,19 @@ async function cmdStart(port: number, dbPath: string, roomName: string): Promise
     console.log(`[parley] mDNS broadcasting _parley._tcp.local`);
   } catch (e) {
     console.warn(`[parley] mDNS unavailable: ${(e as Error).message}`);
+  }
+
+  // optional: expose through a relay for cross-network collaborators
+  const relayUrl = process.env.PARLEY_RELAY;
+  if (relayUrl) {
+    const room0 = repo.listRooms().find((r) => r.name === roomName)!;
+    connectTunnel({
+      relayUrl, localPort: actualPort,
+      hubId: process.env.PARLEY_HUB_ID ?? room0.name,
+      token: process.env.PARLEY_RELAY_TOKEN ?? "",
+    });
+    console.log(`[parley] tunnel connecting → ${relayUrl}`);
+    console.log(`[parley] room invite code（远程协作者入会凭证）: ${room0.inviteCode}`);
   }
 
   const addrs = lanAddresses();
@@ -100,6 +115,13 @@ switch (cmd) {
     const r = installWakeHook({ harness, hubUrl, room, name });
     console.log(`[parley] wake hook ${r.action} → ${r.file}`);
     console.log(`[parley] agent 结束每轮工作后将零 token 值守房间（默认 50 轮上限，PARLEY_WAKE_MAX_CYCLES 可调）`);
+    break;
+  }
+  case "relay": {
+    const port = parseInt(process.env.PARLEY_RELAY_PORT ?? rest[0] ?? "9400", 10);
+    const tokens = process.env.PARLEY_RELAY_TOKENS?.split(",").map((s) => s.trim()).filter(Boolean);
+    console.log("[parley] starting relay — hubs connect with PARLEY_RELAY=ws://<this-host>:" + port);
+    await startRelay({ port, tokens });
     break;
   }
   case "plugin": {
@@ -185,6 +207,9 @@ usage:
   parley wake-uninstall        remove the wake hook
   parley watch                 watcher daemon fallback (env: PARLEY_NUDGE=cmd template)
   parley discover              scan the LAN for parley hubs (mDNS)
-  parley plugin list|install|remove   manage external artifact-type plugins`);
+  parley plugin list|install|remove   manage external artifact-type plugins
+  parley relay [port]            run a relay for cross-network access
+                               (hub side: PARLEY_RELAY=ws://relay:9400 PARLEY_HUB_ID=myhub \
+                                PARLEY_RELAY_TOKEN=secret parley start)`);
     process.exit(cmd ? 1 : 0);
 }

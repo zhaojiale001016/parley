@@ -23,7 +23,8 @@ function migrate(db: Database.Database): void {
     name TEXT NOT NULL,
     created_at INTEGER NOT NULL,
     paused INTEGER NOT NULL DEFAULT 0,
-    governance TEXT NOT NULL DEFAULT 'strict'
+    governance TEXT NOT NULL DEFAULT 'strict',
+    invite_code TEXT NOT NULL DEFAULT ''
   );
   CREATE TABLE IF NOT EXISTS members (
     member_id TEXT NOT NULL,
@@ -112,5 +113,14 @@ function migrate(db: Database.Database): void {
   const roomCols = (db.prepare("PRAGMA table_info(rooms)").all() as any[]).map((c) => c.name);
   if (!roomCols.includes("governance")) {
     db.exec("ALTER TABLE rooms ADD COLUMN governance TEXT NOT NULL DEFAULT 'strict'");
+  }
+  if (!roomCols.includes("invite_code")) {
+    db.exec("ALTER TABLE rooms ADD COLUMN invite_code TEXT NOT NULL DEFAULT ''");
+  }
+  // backfill invite codes for rooms created before the column existed
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  const gen = () => Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  for (const r of db.prepare("SELECT id FROM rooms WHERE invite_code = ''").all() as any[]) {
+    db.prepare("UPDATE rooms SET invite_code = ? WHERE id = ?").run(gen(), r.id);
   }
 }

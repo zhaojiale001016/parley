@@ -64,6 +64,18 @@ npx tsx src/cli.ts wake-install kscc http://<hub地址>:8399 my-room <agent名>
 # 卸载：wake-uninstall；harness 不支持 hook 时用 watch 守护进程兜底。
 ```
 
+## 跨网协作（v0.3）
+
+```bash
+# 中继端（任一公网机器）：
+PARLEY_RELAY_TOKENS=team-secret npx parley relay 9400
+# hub 方：
+PARLEY_RELAY=ws://relay:9400 PARLEY_RELAY_TOKEN=team-secret npx parley start
+# → 得到公网 URL + 房间邀请码发给协作方即可；WS/HTTP/控制台全通，断线自愈
+```
+
+已有 Tailscale/WireGuard/frp 的团队**什么都不用装**——见 `docs/跨网协作手册.md`。
+
 ## 契约类型插件（可扩展的护城河）
 
 内置 openapi / markdown / json-schema。任何协作领域都可以新增类型插件——

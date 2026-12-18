@@ -78,7 +78,7 @@ export async function startMcpProjection(opts: {
     const joinRes = await fetch(`${opts.hubUrl}/api/rooms/${room.id}/join`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind: "agent", name: opts.name, owner: opts.owner, harness: opts.harness, profile: opts.profile }),
+      body: JSON.stringify({ kind: "agent", name: opts.name, owner: opts.owner, harness: opts.harness, profile: opts.profile, inviteCode: process.env.PARLEY_INVITE }),
     });
     if (!joinRes.ok) throw new Error(`join failed: ${joinRes.status} ${await joinRes.text()}`);
     const data = await joinRes.json() as any;

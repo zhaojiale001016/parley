@@ -80,6 +80,7 @@
     <h1>Parley<span>·</span>控制台</h1>
     <p>以人类身份进入房间。你将拥有审批提案、急停等人类专属权限。</p>
     <input id="join-name" placeholder="你的名字（如：张三）" autocomplete="off">
+    <input id="join-invite" placeholder="邀请码（通过 relay 远程访问时必填，本地留空）" autocomplete="off">
     <button onclick="joinRoom()">进入房间</button>
     <p id="join-err" style="color:var(--red);margin-top:8px"></p>
   </div>
@@ -149,7 +150,8 @@ async function joinRoom() {
       try { await api("GET", `/api/rooms/${state.roomId}/briefing`); } catch { Object.assign(state, { key: null }); }
     }
     if (!state.key) {
-      const j = await api("POST", `/api/rooms/${state.roomId}/join`, { kind: "human", name });
+      const inviteCode = $("join-invite").value.trim() || undefined;
+      const j = await api("POST", `/api/rooms/${state.roomId}/join`, { kind: "human", name, inviteCode });
       Object.assign(state, { key: j.apiKey, memberId: j.memberId, name });
       localStorage.setItem("parley-console", JSON.stringify({ key: state.key, memberId: state.memberId, name, roomId: state.roomId }));
     }
