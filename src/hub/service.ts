@@ -94,9 +94,32 @@ export class CollabService {
     const validation = plugin.validate(input.content);
     if (!validation.ok)
       throw new ParleyError("artifact_invalid", `validation failed: ${(validation.errors ?? []).join("; ")}`, 422);
-    await this.enforceBreakingGate(roomId, input, plugin);
+    const diff = await this.enforceBreakingGate(roomId, input, plugin);
     const summary = plugin.summarize(input.content, 400);
-    return this.repo.putArtifact(roomId, { ...input, author: member.memberId, summary });
+    const result = this.repo.putArtifact(roomId, { ...input, author: member.memberId, summary });
+
+    // lifecycle notice into the message stream — agents in parley_wait must wake
+    // on contract changes; WS events alone only reach connected consoles.
+    const v = result.version.n;
+    let noticeText: string;
+    if (v === 1) {
+      noticeText = `契约 ${input.name} 首次发布（v1，${input.type}）`;
+    } else {
+      const parts = [`契约 ${input.name} 更新为 v${v}`];
+      if (diff) {
+        if (diff.breaking.length) parts.push(`⚠️ 含 ${diff.breaking.length} 项破坏性变更（已经审批门禁）`);
+        if (diff.compatible.length) parts.push(`${diff.compatible.length} 项兼容变更`);
+        if (!diff.breaking.length && !diff.compatible.length) parts.push("无语义差异");
+      }
+      if (input.proposalRef) parts.push(`关联提案 ${input.proposalRef}`);
+      noticeText = parts.join("，");
+    }
+    this.repo.postMessage(roomId, {
+      type: "notice", from: member.memberId, to: [],
+      parts: [{ kind: "text", text: noticeText }],
+      refs: [{ artifact: input.name, version: v }],
+    });
+    return result;
   }
 
   /**
@@ -111,22 +134,23 @@ export class CollabService {
     roomId: string,
     input: { name: string; type: string; content: string; proposalRef?: string },
     plugin: ReturnType<typeof getArtifactType>,
-  ): Promise<void> {
+  ): Promise<SemanticDiff | null> {
     const room = this.repo.getRoom(roomId);
-    if (room.governance !== "strict" || !plugin.diff) return;
     let current;
-    try { current = this.repo.getArtifactVersion(roomId, input.name); } catch { return; } // v1 creation
+    try { current = this.repo.getArtifactVersion(roomId, input.name); } catch { return null; } // v1 creation
+    if (!plugin.diff) return null;
     let diff: SemanticDiff;
     try {
       diff = await plugin.diff(current.content, input.content);
     } catch {
-      return; // diff engine unavailable — degrade open, never hard-block
+      return null; // diff engine unavailable — degrade open, never hard-block
     }
-    if (!diff.breaking.length) return;
+    if (room.governance !== "strict") return diff;
+    if (!diff.breaking.length) return diff;
     if (input.proposalRef) {
       const proposals = this.repo.listProposals(roomId);
       const p = proposals.find((x) => x.id === input.proposalRef || x.messageId === input.proposalRef);
-      if (p?.status === "approved") return;
+      if (p?.status === "approved") return diff;
       if (p) throw new ParleyError("breaking_gate",
         `proposal ${input.proposalRef} is ${p.status}, not approved — wait for a human decision`, 403);
     }
@@ -134,6 +158,40 @@ export class CollabService {
     throw new ParleyError("breaking_gate",
       `breaking changes rejected by governance gate (${diff.breaking.length} detected: ${detail}). ` +
       `Flow: parley_propose the change → wait for human approval → retry with proposalRef=<提案id>.`, 403);
+  }
+
+  // ---------- task lifecycle (messages, not just WS events — wake depends on the stream) ----------
+  createTask(roomId: string, member: MemberCard, input: {
+    title: string; to?: string; description?: string; acceptanceCriteria?: string[];
+  }) {
+    this.assertSpeakable(roomId, member);
+    const task = this.repo.createTask(roomId, { ...input, from: member.memberId });
+    this.repo.postMessage(roomId, {
+      type: "handoff", from: member.memberId, to: input.to ? [input.to] : [],
+      parts: [{ kind: "text", text: `任务交接：${input.title}${input.to ? "" : "（未指派）"}${input.acceptanceCriteria?.length ? `
+验收标准：${input.acceptanceCriteria.join("；")}` : ""}${input.description ? `
+${input.description}` : ""}` }],
+    });
+    return task;
+  }
+
+  updateTask(roomId: string, member: MemberCard, taskId: string, input: {
+    status?: string; evidence?: unknown[];
+  }) {
+    const task = this.repo.updateTask(roomId, taskId, input as any);
+    if (input.status && ["review", "done", "in_progress"].includes(input.status)) {
+      const label: Record<string, string> = { review: "已交付待验收", done: "验收通过", in_progress: "已接单" };
+      const evidenceArr = (input.evidence ?? []) as any[];
+      const ev = evidenceArr.length
+        ? `
+证据：${evidenceArr.map((e: any) => `${e.kind}=${e.ref}${e.note ? `（${e.note}）` : ""}`).join("；")}` : "";
+      this.repo.postMessage(roomId, {
+        type: input.status === "review" ? "report" : "notice",
+        from: member.memberId, to: [task.from],
+        parts: [{ kind: "text", text: `任务「${task.title}」${label[input.status] ?? input.status}${ev}` }],
+      });
+    }
+    return task;
   }
 
   /**

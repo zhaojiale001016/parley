@@ -109,7 +109,7 @@ export interface Task {
   title: string;
   description?: string;
   from: string;
-  to: string;                  // assignee memberId (agent or human)
+  to?: string;                 // assignee memberId (agent or human); empty = unassigned broadcast
   acceptanceCriteria: string[];
   status: TaskStatus;
   evidence: { kind: string; ref: string; note?: string }[];  // commit SHA / artifact version / message id

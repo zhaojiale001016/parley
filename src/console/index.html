@@ -218,8 +218,9 @@ async function refreshPanels() {
     ]);
     state.artifacts = brief.artifacts ?? [];
     $("member-count").textContent = `(${members.length})`;
+    const dotColor = { online: "var(--green)", stale: "var(--yellow)", offline: "var(--dim)" };
     $("members").innerHTML = members.map((m) => `<div class="member">
-      <span class="nm">${esc(m.name)}</span> <span class="kind-tag">${m.kind === "human" ? "人类" : esc(m.harness ?? "agent")}</span>
+      <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${dotColor[m.presence] ?? "var(--dim)"};margin-right:5px"></span><span class="nm">${esc(m.name)}</span> <span class="kind-tag">${m.kind === "human" ? "人类" : esc(m.harness ?? "agent")}</span>
       ${m.owner ? `<div class="dim">主人：${esc(m.owner)}</div>` : ""}
       ${m.profile?.project ? `<div class="dim">${esc(m.profile.project)} · ${esc(m.profile.stack ?? "")}</div>` : ""}
       ${m.profile?.branch ? `<div class="dim">分支 ${esc(m.profile.branch)}</div>` : ""}

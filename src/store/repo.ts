@@ -92,10 +92,13 @@ export class Repo {
   }
 
   private toMember(m: any): MemberCard {
+    // presence derived at read time: active <2min = online, <10min = stale, else offline
+    const idle = Date.now() - m.last_active_at;
+    const presence = idle < 2 * 60_000 ? "online" : idle < 10 * 60_000 ? "stale" : "offline";
     return {
       memberId: m.member_id, kind: m.kind, name: m.name, owner: m.owner ?? undefined,
       harness: m.harness ?? undefined, profile: JSON.parse(m.profile),
-      joinedAt: m.joined_at, lastActiveAt: m.last_active_at, presence: m.presence,
+      joinedAt: m.joined_at, lastActiveAt: m.last_active_at, presence,
     };
   }
 
@@ -252,7 +255,7 @@ export class Repo {
 
   // ---------- tasks ----------
   createTask(roomId: string, input: {
-    title: string; description?: string; from: string; to: string; acceptanceCriteria?: string[];
+    title: string; description?: string; from: string; to?: string; acceptanceCriteria?: string[];
   }): Task {
     const t = now();
     const task: Task = {
@@ -260,7 +263,7 @@ export class Repo {
       acceptanceCriteria: input.acceptanceCriteria ?? [], status: "open", evidence: [], createdAt: t, updatedAt: t,
     };
     this.db.prepare("INSERT INTO tasks (id, room_id, title, description, sender, assignee, acceptance_criteria, status, evidence, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'open', '[]', ?, ?)")
-      .run(task.id, roomId, task.title, task.description ?? null, task.from, task.to,
+      .run(task.id, roomId, task.title, task.description ?? null, task.from, task.to ?? null,
         JSON.stringify(task.acceptanceCriteria), t, t);
     return task;
   }

@@ -190,6 +190,21 @@ async function main(): Promise<void> {
   });
   check("任务汇报含证据链", report.data.status === "review" && report.data.evidence?.[0]?.ref === "a1b2c3d");
 
+  // ---- 8b. lifecycle messages: the wake loop depends on these in the stream ----
+  const allMsgs = await api(HUMAN, "GET", `${R}/messages?after=0&limit=200`);
+  const types = (allMsgs.data.messages ?? []).map((m: any) => m.type);
+  check("契约发布产生 notice 消息（带锚定）", (allMsgs.data.messages ?? []).some((m: any) =>
+    m.type === "notice" && m.refs?.[0]?.artifact === "refund-api"));
+  const v2Notice = (allMsgs.data.messages ?? []).find((m: any) =>
+    m.type === "notice" && m.parts?.[0]?.text?.includes("v2"));
+  check("v2 notice 含破坏性变更警示", !!v2Notice && JSON.stringify(v2Notice.parts).includes("破坏性"));
+  const handoffMsg = (allMsgs.data.messages ?? []).find((m: any) => m.type === "handoff");
+  check("任务创建产生 handoff 消息给接手方", !!handoffMsg && handoffMsg.to?.includes(fe.data.memberId));
+  check("handoff 含验收标准", !!handoffMsg && JSON.stringify(handoffMsg.parts).includes("验收标准"));
+  const reportMsg = (allMsgs.data.messages ?? []).find((m: any) => m.type === "report");
+  check("任务汇报产生 report 消息给发起方", !!reportMsg && reportMsg.to?.includes(be.data.memberId));
+  check("report 含证据链", !!reportMsg && JSON.stringify(reportMsg.parts).includes("a1b2c3d"));
+
   // ---- 9. guards ----
   const credLeak = await api(BE, "POST", `${R}/messages`, { type: "chat", text: "看这个 key: sk-abcdefghij0123456789abcdef" });
   check("凭证形态内容被拒", credLeak.status === 400 && credLeak.data.error?.code === "credential_detected");

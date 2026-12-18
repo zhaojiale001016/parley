@@ -191,14 +191,16 @@ export function createApp(service: CollabService, repo: Repo): Hono {
   app.post("/api/rooms/:id/tasks", async (c) => {
     const m = auth(c);
     const body = await c.req.json() as any;
-    const t = repo.createTask(c.req.param("id"), { ...body, from: m.memberId });
+    const t = service.createTask(c.req.param("id"), m, body);
     emit(c.req.param("id"), "task", t);
     return c.json(t, 201);
   });
   app.patch("/api/rooms/:id/tasks/:tid", async (c) => {
-    auth(c);
+    const m = auth(c);
     const body = await c.req.json() as any;
-    return c.json(repo.updateTask(c.req.param("id"), c.req.param("tid"), body));
+    const t = service.updateTask(c.req.param("id"), m, c.req.param("tid"), body);
+    emit(c.req.param("id"), "task", t);
+    return c.json(t);
   });
   app.get("/api/rooms/:id/tasks", (c) => {
     auth(c);
