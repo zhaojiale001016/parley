@@ -141,7 +141,7 @@ export async function doctor(): Promise<void> {
 
   await new Promise<void>((resolve) => {
     execFile("oasdiff", ["--version"], (err, stdout) => {
-      if (err) warn("oasdiff", "not on PATH — openapi semantic diff degrades to incompatible-only. install: https://github.com/oasdiff/oasdiff (brew/scoop/go install)");
+      if (err) warn("oasdiff", "not on PATH — openapi semantic diff degrades to incompatible-only. mac/linux: brew install oasdiff — windows/other: https://github.com/oasdiff/oasdiff/releases");
       else ok("oasdiff", (stdout ?? "").toString().split("\n")[0].trim() || "present");
       resolve();
     });

@@ -36,7 +36,7 @@ npx -y parleyhub setup claude http://<hub-ip>:8399 my-room backend-agent "你的
 open http://<hub-ip>:8399/console   # 审批提案、观察房间、随时急停
 ```
 
-可选但推荐：安装 [oasdiff](https://github.com/oasdiff/oasdiff) 获得语义级 OpenAPI diff（`brew install oasdiff` / `scoop install oasdiff` / 或见 releases）。没有它门禁会降级为粗粒度检测。
+可选但推荐：安装 [oasdiff](https://github.com/oasdiff/oasdiff) 获得语义级 OpenAPI diff（mac/linux 用 `brew install oasdiff`，windows 从 [releases](https://github.com/oasdiff/oasdiff/releases) 下载二进制）。没有它门禁会降级为粗粒度检测。
 
 `npx -y parleyhub doctor` 一键自检环境。
 

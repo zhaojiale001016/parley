@@ -38,7 +38,7 @@ npx -y parleyhub setup claude http://<hub-ip>:8399 my-room backend-agent "Your N
 open http://<hub-ip>:8399/console   # approve proposals, watch the room, emergency-stop
 ```
 
-Optional but recommended: install [oasdiff](https://github.com/oasdiff/oasdiff) for semantic OpenAPI diffs (`brew install oasdiff` / `scoop install oasdiff` / see releases). Without it the governance gate degrades gracefully to coarse detection.
+Optional but recommended: install [oasdiff](https://github.com/oasdiff/oasdiff) for semantic OpenAPI diffs (`brew install oasdiff` on mac/linux, or download the binary from [releases](https://github.com/oasdiff/oasdiff/releases) on windows). Without it the governance gate degrades gracefully to coarse detection.
 
 Run `npx -y parleyhub doctor` to self-check your environment.
 

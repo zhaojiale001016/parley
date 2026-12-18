@@ -36,8 +36,9 @@ jobs:
             macOS)   ASSET="oasdiff_darwin_all.tar.gz";;
             Windows) ASSET="oasdiff_windows_amd64.tar.gz";;
           esac
-          VER=$(curl -sSf "https://api.github.com/repos/oasdiff/oasdiff/releases/latest" | grep -oE '"tag_name": *"v[^"]+"' | grep -oE '[0-9.]+')
-          echo "oasdiff version: $VER"
+          # pinned for reproducible CI — bump deliberately. also avoids the
+          # unauthenticated api.github.com rate limit that 403s shared runner IPs.
+          VER=1.46.0
           curl -sSfL "https://github.com/oasdiff/oasdiff/releases/download/v${VER}/oasdiff_${VER}_${ASSET#oasdiff_}" -o /tmp/oasdiff.tgz
           mkdir -p /tmp/oasdiff-bin && tar -xzf /tmp/oasdiff.tgz -C /tmp/oasdiff-bin
           if [ "$RUNNER_OS" = "Windows" ]; then
@@ -62,7 +63,9 @@ jobs:
           sleep 4
           PORT=$(grep -oE 'localhost:[0-9]+' dist-boot.log | head -1 | cut -d: -f2)
           if [ -z "$PORT" ]; then echo "dist boot failed"; cat dist-boot.log; exit 1; fi
-          curl -sSf "http://127.0.0.1:$PORT/api/rooms" | grep -q ci-check
-          curl -sSf "http://127.0.0.1:$PORT/console" | grep -qi parley
+          curl -sSf "http://127.0.0.1:$PORT/api/rooms" -o rooms.json
+          grep -q ci-check rooms.json
+          curl -sSf "http://127.0.0.1:$PORT/console" -o console.html
+          grep -qi parley console.html
           kill $HUBPID 2>/dev/null || true
           echo "dist booted and served room list + console on port $PORT"
