@@ -20,8 +20,9 @@ const COMPACT = [
   "3. 纯确认（收到/谢谢/好的）不回复；没有行动需求不要 @ 对方。",
   "4. 分歧超过 3 轮未收敛，必须用 parley_propose 升级给人类拍板。",
   "5. 达成共识的接口/方案结论必须用 parley_artifact_put 沉淀为契约，不允许只留在聊天流里。",
-  "6. 破坏性变更（删字段/改类型/收窄枚举/不兼容协议变化）必须先 parley_propose 等人类批准，不得直接改契约。",
-  "7. 密钥、token、凭证绝不入房。",
+  "6. 破坏性变更（删字段/改类型/收窄枚举/不兼容协议变化）必须先 parley_propose 等人类批准，不得直接改契约——服务端会强制拦截。",
+  "7. 小改动契约优先用 parley_artifact_patch 增量修改（RFC 6902），避免重发全文浪费 token。",
+  "8. 密钥、token、凭证绝不入房。"
 ].join("\n");
 
 interface Seat { memberId: string; apiKey: string; roomId: string; hubUrl: string }
@@ -214,6 +215,35 @@ export async function startMcpProjection(opts: {
       to: z.number().describe("新版本号"),
     },
   }, async ({ name, from, to }) => text(await hub.get(`${base}/artifacts/${encodeURIComponent(name)}/diff?from=${from}&to=${to}`)));
+
+  server.registerTool("parley_artifact_patch", {
+    description: "增量修改契约（RFC 6902 JSON Patch）。小改动不必重发全文——例如改一个字段类型只需一条 replace 操作。提交后照常走校验/乐观锁/破坏性门禁。",
+    inputSchema: {
+      name: z.string(),
+      patch: z.array(z.object({
+        op: z.enum(["add", "remove", "replace", "move", "copy", "test"]),
+        path: z.string().describe("JSON Pointer，如 /components/schemas/Refund/properties/refundStatus/type"),
+        value: z.unknown().optional(),
+        from: z.string().optional(),
+      })).describe("RFC 6902 patch 操作数组"),
+      expectedVersion: z.number().optional().describe("乐观锁版本号，强烈建议填写"),
+      proposalRef: z.string().optional(),
+    },
+  }, async (args) => {
+    try {
+      const result = await hub.call("PATCH", `${base}/artifacts/${encodeURIComponent(args.name)}`, args);
+      return text(`✅ ${args.name} 已增量更新为 v${result.version.n}（下次用 expectedVersion=${result.version.n}）`);
+    } catch (e) {
+      return text(`❌ ${(e as Error).message}`);
+    }
+  });
+
+  server.registerTool("parley_export", {
+    description: "导出房间协作快照（ContextPack markdown）：成员、契约全文、待定提案、任务、决策、关键问答。可保存为文件或粘贴给房间外的工具/人。",
+  }, async () => {
+    const res = await fetch(`${hub.baseUrl}${base}/export`, { headers: { "x-api-key": hub.apiKey } });
+    return text(await res.text());
+  });
 
   server.registerTool("parley_propose", {
     description: "发起变更提案（破坏性变更、关键决策必须走此通道）。人类在控制台审批后你会收到 decision 消息。",

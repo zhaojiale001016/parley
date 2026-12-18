@@ -22,7 +22,8 @@ function migrate(db: Database.Database): void {
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     created_at INTEGER NOT NULL,
-    paused INTEGER NOT NULL DEFAULT 0
+    paused INTEGER NOT NULL DEFAULT 0,
+    governance TEXT NOT NULL DEFAULT 'strict'
   );
   CREATE TABLE IF NOT EXISTS members (
     member_id TEXT NOT NULL,
@@ -107,4 +108,9 @@ function migrate(db: Database.Database): void {
     created_at INTEGER NOT NULL
   );
   `);
+  // incremental migrations for pre-existing databases
+  const roomCols = (db.prepare("PRAGMA table_info(rooms)").all() as any[]).map((c) => c.name);
+  if (!roomCols.includes("governance")) {
+    db.exec("ALTER TABLE rooms ADD COLUMN governance TEXT NOT NULL DEFAULT 'strict'");
+  }
 }

@@ -50,7 +50,10 @@ async function main(): Promise<void> {
       headers: { "content-type": "application/json", ...(key ? { "x-api-key": key } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
-    return { status: res.status, data: await res.json().catch(() => ({})) as any };
+    const text = await res.text();
+    let data: any = text;
+    try { data = JSON.parse(text); } catch { /* markdown/text responses stay as text */ }
+    return { status: res.status, data };
   };
 
   const rooms = await (await fetch(`${base}/api/rooms`)).json() as any[];
@@ -102,30 +105,78 @@ async function main(): Promise<void> {
   const conflict = await api(FE, "PUT", `${R}/artifacts/refund-api`, { type: "openapi", content: SPEC_V1, expectedVersion: 99 });
   check("乐观锁冲突返回 409", conflict.status === 409 && conflict.data.error?.code === "version_conflict");
 
-  // ---- 6. v2 with breaking change + diff ----
+  // ---- 6. governance gate: breaking change without proposal is REJECTED ----
   const specV2Obj = JSON.parse(SPEC_V1);
   specV2Obj.components.schemas.Refund.properties.amount.type = "string"; // breaking type change
   specV2Obj.components.schemas.Req.required.push("amount"); // breaking new required
-  const put2 = await api(BE, "PUT", `${R}/artifacts/refund-api`, {
-    type: "openapi", content: JSON.stringify(specV2Obj), expectedVersion: 1,
+  const specV2 = JSON.stringify(specV2Obj);
+  const ungated = await api(BE, "PUT", `${R}/artifacts/refund-api`, {
+    type: "openapi", content: specV2, expectedVersion: 1,
   });
-  check("契约 v2（乐观锁正确版本）发布成功", put2.status === 201 && put2.data.version?.n === 2);
-  const diff = await api(FE, "GET", `${R}/artifacts/refund-api/diff?from=1&to=2`);
-  const breakingCount = diff.data.breaking?.length ?? 0;
-  check("语义 diff 检出破坏性变更", breakingCount > 0, `breaking=${breakingCount} ${diff.data.summary ?? diff.data.error?.message ?? ""}`);
+  check("破坏性变更无提案被门禁拒绝 403", ungated.status === 403 && ungated.data.error?.code === "breaking_gate",
+    `got ${ungated.status} ${ungated.data.error?.code ?? ""}`);
+  check("门禁错误含破坏性明细", (ungated.data.error?.message ?? "").includes("detected"));
+  const stillV1 = await api(FE, "GET", `${R}/artifacts/refund-api?format=summary`);
+  check("被拒后契约仍是 v1", stillV1.data.version === 1);
 
-  // ---- 7. proposal → human decides → decision message ----
+  // ---- 7. proposal → human approves → gated change passes with proposalRef ----
   const prop = await api(BE, "POST", `${R}/proposals`, {
-    title: "refundStatus 从数字枚举改字符串枚举",
-    text: "动机：前端类型安全；影响：v1 客户端需兼容一个版本",
+    title: "amount 改字符串类型 + 必填",
+    text: "动机：金额精度；影响：v1 客户端需兼容",
   });
   check("提案创建 pending", prop.status === 201 && prop.data.status === "pending");
   const decideByAgent = await api(FE, "POST", `${R}/proposals/${prop.data.id}/decide`, { status: "approved" });
   check("agent 审批被拒绝（人类专属）", decideByAgent.status === 403);
+  const premature = await api(BE, "PUT", `${R}/artifacts/refund-api`, {
+    type: "openapi", content: specV2, expectedVersion: 1, proposalRef: prop.data.id,
+  });
+  check("pending 提案引用仍被门禁拒绝", premature.status === 403);
   const decide = await api(HUMAN, "POST", `${R}/proposals/${prop.data.id}/decide`, { status: "approved", note: "兼容旧版字段一个版本" });
   check("人类批准提案", decide.status === 200 && decide.data.status === "approved");
   const beInbox2 = await api(BE, "GET", `${R}/messages?wait=1`);
   check("提案人收到 decision 消息", beInbox2.data.messages?.some((m: any) => m.type === "decision" && m.to?.includes(be.data.memberId)));
+  const put2 = await api(BE, "PUT", `${R}/artifacts/refund-api`, {
+    type: "openapi", content: specV2, expectedVersion: 1, proposalRef: prop.data.id,
+  });
+  check("批准后携 proposalRef 发布 v2 成功", put2.status === 201 && put2.data.version?.n === 2, `got ${put2.status} ${put2.data.error?.message ?? ""}`);
+  const diff = await api(FE, "GET", `${R}/artifacts/refund-api/diff?from=1&to=2`);
+  const breakingCount = diff.data.breaking?.length ?? 0;
+  check("语义 diff 检出破坏性变更", breakingCount > 0, `breaking=${breakingCount}`);
+
+  // ---- 7b. compatible change passes without proposal; patch tool works ----
+  const specCompat = JSON.parse(specV2);
+  specCompat.components.schemas.Req.properties.note = { type: "string" }; // optional field: compatible
+  const putCompat = await api(BE, "PUT", `${R}/artifacts/refund-api`, {
+    type: "openapi", content: JSON.stringify(specCompat), expectedVersion: 2,
+  });
+  check("兼容性变更无需提案直接通过", putCompat.status === 201 && putCompat.data.version?.n === 3, `got ${putCompat.status} ${putCompat.data.error?.code ?? ""}`);
+  const patched = await api(BE, "PATCH", `${R}/artifacts/refund-api`, {
+    patch: [{ op: "replace", path: "/info/version", value: "1.1.0" }],
+    expectedVersion: 3,
+  });
+  check("JSON Patch 增量更新成功", patched.status === 201 && patched.data.version?.n === 4, `got ${patched.status} ${patched.data.error?.message ?? ""}`);
+  const afterPatch = await api(FE, "GET", `${R}/artifacts/refund-api`);
+  check("patch 内容生效", JSON.stringify(afterPatch.data.content).includes("1.1.0"));
+  const badPatch = await api(BE, "PATCH", `${R}/artifacts/refund-api`, {
+    patch: [{ op: "replace", path: "/nonexistent/deep/path", value: 1 }], expectedVersion: 4,
+  });
+  check("非法 patch 路径返回 422", badPatch.status === 422);
+  const stalePatch = await api(BE, "PATCH", `${R}/artifacts/refund-api`, {
+    patch: [{ op: "replace", path: "/info/version", value: "x" }], expectedVersion: 99,
+  });
+  check("patch 乐观锁冲突 409", stalePatch.status === 409);
+
+  // ---- 7c. export ContextPack + open governance room ----
+  const exp = await api(FE, "GET", `${R}/export`);
+  const expText = typeof exp.data === "string" ? exp.data : JSON.stringify(exp.data);
+  check("导出含契约全文与成员", expText.includes("refund-api") && expText.includes("backend-agent") && expText.includes("ContextPack"), expText.slice(0, 80));
+  const openRoom = await api(null, "POST", `/api/rooms`, { name: "open-room", governance: "open" });
+  const openJ = await api(null, "POST", `/api/rooms/${openRoom.data.id}/join`, { kind: "agent", name: "rogue-agent", harness: "test" });
+  await api(openJ.data.apiKey, "PUT", `/api/rooms/${openRoom.data.id}/artifacts/x`, { type: "openapi", content: SPEC_V1 });
+  const openBreaking = await api(openJ.data.apiKey, "PUT", `/api/rooms/${openRoom.data.id}/artifacts/x`, {
+    type: "openapi", content: specV2, expectedVersion: 1,
+  });
+  check("open 治理房间破坏性变更无门禁", openBreaking.status === 201, `got ${openBreaking.status}`);
 
   // ---- 8. task flow ----
   const task = await api(BE, "POST", `${R}/tasks`, {
@@ -151,7 +202,7 @@ async function main(): Promise<void> {
 
   // ---- 10. final briefing quality ----
   const brief = await api(FE, "GET", `${R}/briefing`);
-  check("终态简报：契约版本=2", brief.data.artifacts?.find((a: any) => a.name === "refund-api")?.currentVersion === 2);
+  check("终态简报：契约版本=4", brief.data.artifacts?.find((a: any) => a.name === "refund-api")?.currentVersion === 4);
   check("终态简报：任务在列", brief.data.openTasks?.some((t: any) => t.id === task.data.id));
   check("终态简报：最近决策在列", brief.data.recentDecisions?.some((d: any) => d.id === prop.data.id));
 

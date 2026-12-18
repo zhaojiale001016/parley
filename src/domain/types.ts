@@ -123,6 +123,8 @@ export interface Room {
   name: string;
   createdAt: number;
   paused: boolean;             // emergency stop: only humans may speak (423)
+  /** strict: breaking artifact changes require an approved proposal; open: no gate */
+  governance: "strict" | "open";
 }
 
 // ---------- Semantic diff (artifact type plugin output) ----------

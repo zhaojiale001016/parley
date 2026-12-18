@@ -85,7 +85,7 @@ export class CollabService {
     return this.repo.assembleBriefing(roomId, member.memberId);
   }
 
-  putArtifact(roomId: string, member: MemberCard, input: {
+  async putArtifact(roomId: string, member: MemberCard, input: {
     name: string; type: string; content: string; expectedVersion?: number; proposalRef?: string;
   }) {
     this.assertSpeakable(roomId, member);
@@ -94,8 +94,80 @@ export class CollabService {
     const validation = plugin.validate(input.content);
     if (!validation.ok)
       throw new ParleyError("artifact_invalid", `validation failed: ${(validation.errors ?? []).join("; ")}`, 422);
+    await this.enforceBreakingGate(roomId, input, plugin);
     const summary = plugin.summarize(input.content, 400);
     return this.repo.putArtifact(roomId, { ...input, author: member.memberId, summary });
+  }
+
+  /**
+   * 提案审批门禁（设计文档 §6/§7 核心差异化，服务端强制执行）。
+   * strict rooms: any update whose semantic diff contains breaking changes must
+   * reference an approved proposal — agents cannot break contracts unilaterally,
+   * no matter what their instructions say. v1 creation and compatible changes pass freely.
+   * Degradation: if the diff engine itself is unavailable (e.g. oasdiff missing),
+   * the change is allowed — governance must never block collaboration outright.
+   */
+  private async enforceBreakingGate(
+    roomId: string,
+    input: { name: string; type: string; content: string; proposalRef?: string },
+    plugin: ReturnType<typeof getArtifactType>,
+  ): Promise<void> {
+    const room = this.repo.getRoom(roomId);
+    if (room.governance !== "strict" || !plugin.diff) return;
+    let current;
+    try { current = this.repo.getArtifactVersion(roomId, input.name); } catch { return; } // v1 creation
+    let diff: SemanticDiff;
+    try {
+      diff = await plugin.diff(current.content, input.content);
+    } catch {
+      return; // diff engine unavailable — degrade open, never hard-block
+    }
+    if (!diff.breaking.length) return;
+    if (input.proposalRef) {
+      const proposals = this.repo.listProposals(roomId);
+      const p = proposals.find((x) => x.id === input.proposalRef || x.messageId === input.proposalRef);
+      if (p?.status === "approved") return;
+      if (p) throw new ParleyError("breaking_gate",
+        `proposal ${input.proposalRef} is ${p.status}, not approved — wait for a human decision`, 403);
+    }
+    const detail = diff.breaking.slice(0, 5).map((b) => `[${b.rule}] ${b.operation ?? ""} ${b.text}`.trim()).join("; ");
+    throw new ParleyError("breaking_gate",
+      `breaking changes rejected by governance gate (${diff.breaking.length} detected: ${detail}). ` +
+      `Flow: parley_propose the change → wait for human approval → retry with proposalRef=<提案id>.`, 403);
+  }
+
+  /**
+   * Incremental edit via RFC 6902 JSON Patch (fast-json-patch, MIT — 能借不造).
+   * Avoids re-sending full contract documents for small changes (observed pain:
+   * agents spending minutes re-serializing large openapi specs).
+   */
+  async patchArtifact(roomId: string, member: MemberCard, input: {
+    name: string; patch: unknown[]; expectedVersion?: number; proposalRef?: string;
+  }) {
+    this.assertSpeakable(roomId, member);
+    const current = this.repo.getArtifactVersion(roomId, input.name); // 404 if missing
+    if (input.expectedVersion !== undefined && input.expectedVersion !== current.n)
+      throw new ParleyError("version_conflict",
+        `expected v${input.expectedVersion} but current is v${current.n} — re-read and rebase your patch`, 409);
+    if (!["openapi", "json-schema"].includes(current.type))
+      throw new ParleyError("patch_unsupported", `patch is only supported for JSON artifact types, not ${current.type}`, 400);
+    const jp = (await import("fast-json-patch")).default as typeof import("fast-json-patch");
+    let doc: unknown;
+    try { doc = JSON.parse(current.content); } catch {
+      throw new ParleyError("artifact_corrupt", "stored content is not valid JSON", 500);
+    }
+    let result;
+    try {
+      result = jp.applyPatch(structuredClone(doc) as any, input.patch as any, true, false);
+    } catch (e) {
+      throw new ParleyError("patch_invalid", `json patch failed: ${(e as Error).message}`, 422);
+    }
+    const content = JSON.stringify(result.newDocument, null, 2);
+    const out = await this.putArtifact(roomId, member, {
+      name: input.name, type: current.type, content,
+      expectedVersion: current.n, proposalRef: input.proposalRef,
+    });
+    return out;
   }
 
   async diffArtifact(roomId: string, name: string, fromN: number, toN: number): Promise<SemanticDiff> {

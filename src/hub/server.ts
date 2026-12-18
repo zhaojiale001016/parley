@@ -53,8 +53,8 @@ export function createApp(service: CollabService, repo: Repo): Hono {
 
   // ---------- rooms ----------
   app.post("/api/rooms", async (c) => {
-    const { name } = await c.req.json() as any;
-    const room = repo.createRoom(name ?? "default");
+    const body = await c.req.json() as any;
+    const room = repo.createRoom(body.name ?? "default", body.governance === "open" ? "open" : "strict");
     return c.json(room, 201);
   });
   app.get("/api/rooms", (c) => c.json(repo.listRooms()));
@@ -113,8 +113,19 @@ export function createApp(service: CollabService, repo: Repo): Hono {
   app.put("/api/rooms/:id/artifacts/:name", async (c) => {
     const m = auth(c);
     const body = await c.req.json() as any;
-    const result = service.putArtifact(c.req.param("id"), m, {
+    const result = await service.putArtifact(c.req.param("id"), m, {
       name: c.req.param("name"), type: body.type, content: body.content,
+      expectedVersion: body.expectedVersion, proposalRef: body.proposalRef,
+    });
+    emit(c.req.param("id"), "artifact_updated", { name: result.artifact.name, version: result.version.n, author: m.memberId });
+    return c.json(result, 201);
+  });
+  app.patch("/api/rooms/:id/artifacts/:name", async (c) => {
+    const m = auth(c);
+    const body = await c.req.json() as any;
+    if (!Array.isArray(body.patch)) throw new ParleyError("bad_request", "patch must be an RFC 6902 JSON Patch array", 400);
+    const result = await service.patchArtifact(c.req.param("id"), m, {
+      name: c.req.param("name"), patch: body.patch,
       expectedVersion: body.expectedVersion, proposalRef: body.proposalRef,
     });
     emit(c.req.param("id"), "artifact_updated", { name: result.artifact.name, version: result.version.n, author: m.memberId });
@@ -181,6 +192,57 @@ export function createApp(service: CollabService, repo: Repo): Hono {
   app.get("/api/rooms/:id/tasks", (c) => {
     auth(c);
     return c.json(repo.listTasks(c.req.param("id"), { assignee: c.req.query("assignee") }));
+  });
+
+  // ---------- export (ContextPack-lite: portable collaboration snapshot) ----------
+  app.get("/api/rooms/:id/export", (c) => {
+    const m = auth(c);
+    const roomId = c.req.param("id");
+    const brief = service.briefing(roomId, m);
+    const room = repo.getRoom(roomId);
+    const msgs = repo.readMessages(roomId, { afterSeq: 0, limit: 200 });
+    const typed = msgs.filter((x) => ["question", "answer", "proposal", "decision"].includes(x.type));
+    const txt = (mm: any) => (mm.parts ?? []).filter((p: any) => p.kind === "text").map((p: any) => p.text).join("\n");
+    const lines: string[] = [
+      `# ContextPack — ${room.name}`,
+      `> Parley 房间协作快照。导出于 ${new Date().toISOString()}，治理模式 ${room.governance}。`,
+      `> 使用方式：本文档可完整粘贴给任何 AI 工具作为协作上下文。`,
+      "",
+      "## 成员",
+      ...brief.members.map((mm) => `- **${mm.name}**（${mm.kind === "human" ? "人类" : mm.harness ?? "agent"}${mm.owner ? `，主人 ${mm.owner}` : ""}）${(mm.profile as any)?.project ? ` — ${(mm.profile as any).project} / ${(mm.profile as any).stack ?? ""}` : ""}`),
+      "",
+      "## 契约（当前版本全文）",
+    ];
+    for (const a of brief.artifacts) {
+      try {
+        const ver = repo.getArtifactVersion(roomId, a.name);
+        lines.push(`### ${a.name} v${a.currentVersion}（${a.type}）`, "```json", typeof ver.content === "string" ? ver.content : JSON.stringify(ver.content, null, 2), "```", "");
+      } catch { lines.push(`### ${a.name}（无版本）`, ""); }
+    }
+    if (brief.pendingProposals.length) {
+      lines.push("## 待定提案");
+      for (const p of brief.pendingProposals) lines.push(`- ${p.title}（由 ${p.from} 发起）`);
+      lines.push("");
+    }
+    if (brief.openTasks.length) {
+      lines.push("## 进行中任务");
+      for (const t of brief.openTasks) lines.push(`- [${t.status}] ${t.title}${t.to ? ` → ${t.to}` : ""}`);
+      lines.push("");
+    }
+    if (brief.recentDecisions?.length) {
+      lines.push("## 最近决策");
+      for (const d of brief.recentDecisions) lines.push(`- [${d.status}] ${d.title}`);
+      lines.push("");
+    }
+    if (typed.length) {
+      lines.push("## 关键问答与决议记录");
+      for (const mm of typed.slice(-30)) {
+        const anchor = (mm.refs ?? []).length ? `（锚定 ${mm.refs!.map((r) => r.artifact + (r.path ? "#" + r.path : "")).join(", ")}）` : "";
+        lines.push(`- **[${mm.type}] ${mm.from}**${anchor}：${txt(mm).replace(/\n/g, " ").slice(0, 300)}`);
+      }
+    }
+    c.header("content-type", "text/markdown; charset=utf-8");
+    return c.body(lines.join("\n"));
   });
 
   // ---------- pause / resume ----------

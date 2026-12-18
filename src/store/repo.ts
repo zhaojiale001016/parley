@@ -19,22 +19,22 @@ export class Repo {
   constructor(private db: Database.Database) {}
 
   // ---------- rooms ----------
-  createRoom(name: string): Room {
-    const room: Room = { id: id(), name, createdAt: now(), paused: false };
-    this.db.prepare("INSERT INTO rooms (id, name, created_at, paused) VALUES (?, ?, ?, 0)")
-      .run(room.id, room.name, room.createdAt);
+  createRoom(name: string, governance: "strict" | "open" = "strict"): Room {
+    const room: Room = { id: id(), name, createdAt: now(), paused: false, governance };
+    this.db.prepare("INSERT INTO rooms (id, name, created_at, paused, governance) VALUES (?, ?, ?, 0, ?)")
+      .run(room.id, room.name, room.createdAt, governance);
     return room;
   }
 
   getRoom(roomId: string): Room {
     const r = this.db.prepare("SELECT * FROM rooms WHERE id = ?").get(roomId) as any;
     if (!r) throw new ParleyError("room_not_found", `room ${roomId} not found`, 404);
-    return { id: r.id, name: r.name, createdAt: r.created_at, paused: !!r.paused };
+    return { id: r.id, name: r.name, createdAt: r.created_at, paused: !!r.paused, governance: r.governance ?? "strict" };
   }
 
   listRooms(): Room[] {
     return (this.db.prepare("SELECT * FROM rooms ORDER BY created_at").all() as any[])
-      .map((r) => ({ id: r.id, name: r.name, createdAt: r.created_at, paused: !!r.paused }));
+      .map((r) => ({ id: r.id, name: r.name, createdAt: r.created_at, paused: !!r.paused, governance: r.governance ?? "strict" }));
   }
 
   setPaused(roomId: string, paused: boolean): void {
