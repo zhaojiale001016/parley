@@ -98,6 +98,32 @@ switch (cmd) {
     console.log(`[parley] agent 结束每轮工作后将零 token 值守房间（默认 50 轮上限，PARLEY_WAKE_MAX_CYCLES 可调）`);
     break;
   }
+  case "discover": {
+    // browse the LAN for parley hubs (mDNS _parley._tcp.local)
+    console.log("[parley] scanning LAN for 5s…");
+    const bonjourMod = await import("bonjour-service");
+    const Bonjour = (bonjourMod as any).default?.default ?? (bonjourMod as any).default;
+    const bonjour = new Bonjour();
+    const found = new Map<string, { host: string; port: number; name: string }>();
+    const browser = bonjour.find({ type: "parley" }, (svc: any) => {
+      const host = svc.addresses?.find((a: string) => a.includes(".")) ?? svc.host;
+      found.set(svc.name, { host, port: svc.port, name: svc.name });
+    });
+    await new Promise((r) => setTimeout(r, 5000));
+    browser.stop();
+    bonjour.destroy();
+    if (!found.size) {
+      console.log("  未发现 parley hub。确认对方已 parley start 且在同一局域网。");
+    } else {
+      console.log(`  发现 ${found.size} 个 hub：\n`);
+      for (const s of found.values()) {
+        console.log(`  ${s.name}`);
+        console.log(`    PARLEY_URL=http://${s.host}:${s.port}`);
+      }
+      console.log(`\n  接入 agent：PARLEY_URL 用上面对应地址，配置 MCP 后自动入房。`);
+    }
+    process.exit(0);
+  }
   case "wake-uninstall": {
     const harness = (rest[0] ?? "kscc") as "claude" | "kscc";
     const r = uninstallWakeHook({ harness, name: rest[1] });
@@ -123,6 +149,7 @@ usage:
   parley mcp                   run the stdio MCP projection (env: PARLEY_URL/PARLEY_ROOM/PARLEY_NAME/PARLEY_OWNER)
   parley wake-install          install zero-token Stop-hook wake into claude/kscc settings
   parley wake-uninstall        remove the wake hook
-  parley watch                 watcher daemon fallback (env: PARLEY_NUDGE=cmd template)`);
+  parley watch                 watcher daemon fallback (env: PARLEY_NUDGE=cmd template)
+  parley discover              scan the LAN for parley hubs (mDNS)`);
     process.exit(cmd ? 1 : 0);
 }
