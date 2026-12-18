@@ -7,8 +7,9 @@
  * for this member within the budget, they're injected via decision:block and
  * the agent keeps working. If silence outlasts the budget, the agent sleeps.
  *
- * Required env: PARLEY_URL, PARLEY_ROOM, PARLEY_NAME
- * Optional env: PARLEY_WAIT_SECONDS (default 100), PARLEY_WAKE_MAX_CYCLES (default 50)
+ * Config: --url/--room/--name argv flags (installed form, cross-platform)
+ *         or PARLEY_URL/PARLEY_ROOM/PARLEY_NAME env vars (manual form).
+ * Optional: --wait seconds (100), --max-cycles n (50); same-named env vars.
  *
  * Cycle counting uses a per-session state file so infinite值守 is impossible.
  * Zero dependencies — runs on bare node >= 20 (global fetch).
@@ -17,8 +18,10 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const WAIT = parseInt(process.env.PARLEY_WAIT_SECONDS ?? "100", 10);
-const MAX_CYCLES = parseInt(process.env.PARLEY_WAKE_MAX_CYCLES ?? "50", 10);
+const argvWait = (() => { const i = process.argv.indexOf("--wait"); return i >= 0 ? process.argv[i + 1] : undefined; })();
+const argvCycles = (() => { const i = process.argv.indexOf("--max-cycles"); return i >= 0 ? process.argv[i + 1] : undefined; })();
+const WAIT = parseInt(argvWait ?? process.env.PARLEY_WAIT_SECONDS ?? "100", 10);
+const MAX_CYCLES = parseInt(argvCycles ?? process.env.PARLEY_WAKE_MAX_CYCLES ?? "50", 10);
 
 // consume stdin payload (hook input); required before exit
 let payload = "";
@@ -30,9 +33,16 @@ try {
 
 const failOpen = () => process.exit(0); // hooks must never break the agent's session
 
-const hubUrl = process.env.PARLEY_URL;
-const roomName = process.env.PARLEY_ROOM ?? "default";
-const name = process.env.PARLEY_NAME;
+// config resolution: argv flags (cross-platform install) beat env vars (manual use).
+// env-var prefixes in shell commands don't work on Windows cmd/PowerShell, so
+// wake-install writes plain argv flags which behave identically on every OS.
+function flag(n) {
+  const i = process.argv.indexOf(`--${n}`);
+  return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : undefined;
+}
+const hubUrl = flag("url") ?? process.env.PARLEY_URL;
+const roomName = flag("room") ?? process.env.PARLEY_ROOM ?? "default";
+const name = flag("name") ?? process.env.PARLEY_NAME;
 if (!hubUrl || !name) failOpen();
 
 // ---- seat lookup (written by the MCP projection on join) ----

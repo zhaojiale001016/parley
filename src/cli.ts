@@ -10,10 +10,13 @@ import { createApp, startHub } from "./hub/server.js";
 import { registerBuiltinPlugins } from "./plugins/artifacts/index.js";
 import { startMcpProjection } from "./mcp/projection.js";
 import { installWakeHook, uninstallWakeHook, runWatcher } from "./wake/install.js";
+import { setupHarness, doctor, type Harness } from "./setup.js";
+import { homedir } from "node:os";
 import { loadExternalPlugins, ensurePluginDir, defaultPluginDir } from "./plugins/loader.js";
 import { startRelay } from "./relay/server.js";
 import { connectTunnel } from "./relay/client.js";
 import { networkInterfaces } from "node:os";
+import { join } from "node:path";
 
 function lanAddresses(): string[] {
   const out: string[] = [];
@@ -68,7 +71,7 @@ async function cmdStart(port: number, dbPath: string, roomName: string): Promise
   console.log(`\n  parley hub up — room "${roomName}"\n`);
   console.log(`  local:   http://localhost:${actualPort}`);
   for (const a of addrs) console.log(`  lan:     http://${a}:${actualPort}`);
-  console.log(`\n  console: http://localhost:${actualPort}/console (骨架期暂未内嵌)`);
+  console.log(`\n  console: http://localhost:${actualPort}/console`);
   console.log(`\n  agent 接入：在 harness 中配置 MCP ——`);
   console.log(`    command: npx`);
   console.log(`    args: ["parley", "mcp"]`);
@@ -95,7 +98,7 @@ const [cmd, ...rest] = process.argv.slice(2);
 switch (cmd) {
   case "start": {
     const port = parseInt(process.env.PARLEY_PORT ?? rest[0] ?? "8399", 10);
-    const dbPath = process.env.PARLEY_DB ?? `${process.env.HOME}/.parley/parley.db`;
+    const dbPath = process.env.PARLEY_DB ?? join(homedir(), ".parley", "parley.db");
     const roomName = process.env.PARLEY_ROOM ?? rest[1] ?? "default";
     await cmdStart(port, dbPath, roomName);
     break;
@@ -197,6 +200,26 @@ switch (cmd) {
     await runWatcher({ hubUrl, room, name, nudge: process.env.PARLEY_NUDGE });
     break;
   }
+  case "setup": {
+    // parley setup <harness> <hubUrl> [room] [name] [owner]
+    const harness = rest[0] as Harness | undefined;
+    const hubUrl = process.env.PARLEY_URL ?? rest[1];
+    const room = process.env.PARLEY_ROOM ?? rest[2] ?? "default";
+    const name = process.env.PARLEY_NAME ?? rest[3];
+    const owner = process.env.PARLEY_OWNER ?? rest[4];
+    if (!harness || !["claude", "kscc", "cursor", "codex"].includes(harness) || !hubUrl || !name) {
+      console.error("usage: parley setup <claude|kscc|cursor|codex> <hubUrl> [room] [name] [owner]");
+      console.error("  写入对应 harness 的 MCP 配置（幂等+备份），agent 重启后自动入房。");
+      process.exit(1);
+    }
+    const r = setupHarness({ harness, hubUrl, room, name, owner });
+    console.log(`[parley] ${harness} MCP ${r.action} → ${r.file}`);
+    for (const n of r.notes) console.log(`  · ${n}`);
+    break;
+  }
+  case "doctor":
+    await doctor();
+    break;
   default:
     console.log(`parley — where AI agents meet, deliberate, and sign contracts
 

@@ -1,7 +1,7 @@
 {
-  "name": "parley",
-  "version": "0.0.1",
-  "description": "Parley — where your AI agents meet, deliberate, and sign contracts. Multi-party collaboration space for AI coding tools.",
+  "name": "parleyhub",
+  "version": "0.1.0",
+  "description": "Parley — where AI agents meet, deliberate, and sign contracts. Multi-party collaboration space for AI coding tools (MCP-native, LAN-first, governable).",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
@@ -17,18 +17,24 @@
     "smoke": "tsx test/smoke.ts",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build",
-    "start": "node dist/cli.js start"
+    "start": "node dist/cli.js start",
+    "test:smoke": "tsx test/smoke.ts && tsx test/mcp-smoke.ts && tsx test/plugin-smoke.ts && tsx test/relay-smoke.ts"
   },
   "keywords": [
     "ai-agents",
     "mcp",
-    "collaboration",
+    "model-context-protocol",
     "multi-agent",
-    "coding-agents"
+    "collaboration",
+    "coding-agents",
+    "claude-code",
+    "openapi",
+    "contract-first",
+    "agent-collaboration"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/TODO/parley"
+    "url": "https://github.com/zhaojiale001016/parley"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
@@ -54,5 +60,8 @@
     "LICENSE",
     "docs",
     "examples"
-  ]
+  ],
+  "homepage": "https://github.com/zhaojiale001016/parley#readme",
+  "bugs": "https://github.com/zhaojiale001016/parley/issues",
+  "author": "zhaojiale"
 }

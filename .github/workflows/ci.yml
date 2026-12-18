@@ -1,0 +1,68 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      # oasdiff is the semantic-diff engine for openapi artifacts (能借不造).
+      # bash is available on all GitHub runners incl. Windows (git-bash).
+      - name: install oasdiff
+        shell: bash
+        run: |
+          set -e
+          case "$RUNNER_OS" in
+            Linux)   ASSET="oasdiff_linux_amd64.tar.gz";;
+            macOS)   ASSET="oasdiff_darwin_all.tar.gz";;
+            Windows) ASSET="oasdiff_windows_amd64.tar.gz";;
+          esac
+          VER=$(curl -sSf "https://api.github.com/repos/oasdiff/oasdiff/releases/latest" | grep -oE '"tag_name": *"v[^"]+"' | grep -oE '[0-9.]+')
+          echo "oasdiff version: $VER"
+          curl -sSfL "https://github.com/oasdiff/oasdiff/releases/download/v${VER}/oasdiff_${VER}_${ASSET#oasdiff_}" -o /tmp/oasdiff.tgz
+          mkdir -p /tmp/oasdiff-bin && tar -xzf /tmp/oasdiff.tgz -C /tmp/oasdiff-bin
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            mkdir -p "$USERPROFILE/bin"
+            cp /tmp/oasdiff-bin/oasdiff.exe "$USERPROFILE/bin/" 2>/dev/null || cp /tmp/oasdiff-bin/oasdiff "$USERPROFILE/bin/oasdiff.exe"
+            echo "$USERPROFILE/bin" >> "$GITHUB_PATH"
+          else
+            sudo install -m 755 /tmp/oasdiff-bin/oasdiff /usr/local/bin/oasdiff 2>/dev/null || install -m 755 /tmp/oasdiff-bin/oasdiff "$RUNNER_TEMP/bin/oasdiff" 2>/dev/null || { mkdir -p "$HOME/bin"; install -m 755 /tmp/oasdiff-bin/oasdiff "$HOME/bin/"; echo "$HOME/bin" >> "$GITHUB_PATH"; }
+          fi
+          oasdiff --version
+
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npx vitest run
+
+      - name: dist boot sanity
+        shell: bash
+        run: |
+          PARLEY_DB="${RUNNER_TEMP:-/tmp}/ci-parley.db" node dist/cli.js start 0 ci-check > dist-boot.log 2>&1 &
+          HUBPID=$!
+          sleep 4
+          PORT=$(grep -oE 'localhost:[0-9]+' dist-boot.log | head -1 | cut -d: -f2)
+          if [ -z "$PORT" ]; then echo "dist boot failed"; cat dist-boot.log; exit 1; fi
+          curl -sSf "http://127.0.0.1:$PORT/api/rooms" | grep -q ci-check
+          curl -sSf "http://127.0.0.1:$PORT/console" | grep -qi parley
+          kill $HUBPID 2>/dev/null || true
+          echo "dist booted and served room list + console on port $PORT"

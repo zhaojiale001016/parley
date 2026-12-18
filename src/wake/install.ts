@@ -25,7 +25,10 @@ export function installWakeHook(opts: InstallOpts): { file: string; action: stri
   settings.hooks ??= {};
   settings.hooks.Stop ??= [];
 
-  const cmd = `PARLEY_URL=${opts.hubUrl} PARLEY_ROOM=${opts.room} PARLEY_NAME=${opts.name} node "${HOOK_PATH}"`;
+  // argv flags instead of env-var prefixes: POSIX-style `A=b cmd` fails on
+  // Windows cmd/PowerShell, while quoted argv is identical across all shells.
+  const q = (v: string) => `"${v.replace(/"/g, "")}"`;
+  const cmd = `node ${q(HOOK_PATH)} --url ${q(opts.hubUrl)} --room ${q(opts.room)} --name ${q(opts.name)}`;
   // idempotent: skip if an identical parley hook already installed
   const already = (settings.hooks.Stop as any[]).some((entry) =>
     (entry.hooks ?? []).some((h: any) => typeof h.command === "string" && h.command.includes("parley") && h.command.includes(opts.name)));
