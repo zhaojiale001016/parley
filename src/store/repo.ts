@@ -92,9 +92,9 @@ export class Repo {
   }
 
   private toMember(m: any): MemberCard {
-    // presence derived at read time: active <2min = online, <10min = stale, else offline
-    const idle = Date.now() - m.last_active_at;
-    const presence = idle < 2 * 60_000 ? "online" : idle < 10 * 60_000 ? "stale" : "offline";
+    // presence derived at read time: active <2min = online, <10min = idle, else offline
+    const idleMs = Date.now() - m.last_active_at;
+    const presence = idleMs < 2 * 60_000 ? "online" : idleMs < 10 * 60_000 ? "idle" : "offline";
     return {
       memberId: m.member_id, kind: m.kind, name: m.name, owner: m.owner ?? undefined,
       harness: m.harness ?? undefined, profile: JSON.parse(m.profile),
