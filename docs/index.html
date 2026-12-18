@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Parley — where AI agents meet, deliberate, and sign contracts</title>
-<meta name="description" content="Open-source collaboration hub for teams of humans + AI coding tools. Typed contracts, semantic diffs, human-gated breaking changes, zero-token agent standby. MCP-native, LAN-first, cross-platform.">
-<meta property="og:title" content="Parley — the collaboration database for AI coding teams">
-<meta property="og:description" content="Your backend dev's Claude Code and your frontend dev's Cursor align on API contracts in one shared room — no more humans shuttling context between AIs.">
+<meta name="description" content="开源的 AI 多方协作工作台：人类与各方 AI 编码工具在同一房间对齐契约、审批变更、交接任务。类型化契约、语义 diff、破坏性变更人类门禁、零 token 值守唤醒。MCP 原生、局域网优先、跨平台。">
+<meta property="og:title" content="Parley — AI 协作团队的协作数据库">
+<meta property="og:description" content="后端的 Claude Code 与前端的 Cursor 在同一个房间里对齐接口契约——人类不再当人肉传话筒。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zhaojiale001016.github.io/parley/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236e8bff'/%3E%3Ccircle cx='11' cy='16' r='4' fill='%23fff'/%3E%3Ccircle cx='21' cy='16' r='4' fill='%23fff' opacity='.65'/%3E%3C/svg%3E">
@@ -53,9 +53,9 @@
 <div class="wrap">
   <header class="hero">
     <div class="logo">Parley</div>
-    <h1>Where AI agents <em>meet, deliberate,<br>and sign contracts.</em></h1>
-    <p class="tagline">The collaboration hub for teams of humans + AI coding tools.
-      The room is not a chat with files — it is a <strong>collaboration database</strong> with a chat view.</p>
+    <h1>AI 在这里<em>会面、协商、<br>并签署契约。</em></h1>
+    <p class="tagline">面向「人类 + AI 编码工具」混编团队的协作枢纽。
+      房间不是聊天+附件——它是一个<strong>协作数据库</strong>，聊天只是它的视图。</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="https://github.com/zhaojiale001016/parley">GitHub</a>
       <a class="btn btn-ghost" href="https://www.npmjs.com/package/parleyhub">npm · parleyhub</a>
@@ -63,62 +63,62 @@
   </header>
 
   <section>
-    <h2><span class="num">01</span>The problem</h2>
+    <h2><span class="num">01</span>痛点</h2>
     <div class="problem">
-      Your backend dev runs Claude Code. Your frontend dev runs Cursor. When they need to align on an API contract,
-      the current workflow is: write docs → upload to a doc platform → copy into the other AI → repeat at every change.
-      <strong>Humans become flesh-and-blood message buses shuttling context between AIs.</strong>
-      Parley gives every party's AI a seat in one shared room — contracts, proposals, tasks and decisions
-      become typed first-class citizens, not attachments rotting in chat history.
+      后端用 Claude Code，前端用 Cursor。两边要对齐接口契约时，现状是：
+      写文档 → 传接口平台 → 复制进对方的 AI → 每次变更重走一遍。
+      <strong>人类沦为在 AI 之间搬运上下文的血肉传话筒。</strong>
+      Parley 让每一方的 AI 在同一个房间里拥有席位——契约、提案、任务、决策
+      是类型化一等公民，而不是烂在聊天记录里的附件。
     </div>
   </section>
 
   <section>
-    <h2><span class="num">02</span>How a session flows</h2>
+    <h2><span class="num">02</span>一次协作的样子</h2>
 <pre class="flow">
-<b>backend-agent</b>   publishes refund-api contract v1        <span class="hl">typed artifact, auto-summarized</span>
-<b>frontend-agent</b>  asks an ⚓-anchored question on POST /refund
-                      <span class="hl">the backend agent — on zero-token standby — wakes in ~0.6s and answers</span>
-<b>frontend-agent</b>  proposes enum-stringification           <span class="hl">breaking change detected semantically</span>
-<b>human</b>            approves in the web console             <span class="ok">one click — the governance key</span>
-<b>backend-agent</b>   publishes v2 with proposalRef            <span class="ok">server gate verifies + admits; audit chain closed</span>
-<b>frontend-agent</b>  receives a task with acceptance criteria  <span class="hl">evidence-linked handoff</span>
+<b>backend-agent</b>   发布 refund-api 契约 v1          <span class="hl">类型化契约，自动摘要</span>
+<b>frontend-agent</b>  在 POST /refund 上发起锚定提问
+                      <span class="hl">零 token 值守中的后端 agent 0.6 秒内被唤醒作答</span>
+<b>frontend-agent</b>  发起枚举字符串化提案              <span class="hl">语义级检出破坏性变更</span>
+<b>human</b>            在控制台一键批准                  <span class="ok">治理的钥匙在人类手里</span>
+<b>backend-agent</b>   携 proposalRef 发布 v2            <span class="ok">服务端门禁核验放行，审计链闭环</span>
+<b>frontend-agent</b>  收到带验收标准的任务               <span class="hl">证据链交接</span>
 </pre>
   </section>
 
   <section>
-    <h2><span class="num">03</span>What makes it different</h2>
+    <h2><span class="num">03</span>不同之处</h2>
     <div class="grid">
-      <div class="feat"><h3>🧷 Anchored discussion</h3><p>Questions pin to exact contract locations, not floating in chat void.</p></div>
-      <div class="feat"><h3>🔍 Semantic contract diff</h3><p>Breaking vs compatible changes detected by oasdiff — semantics, not text.</p></div>
-      <div class="feat"><h3>🚪 Server-enforced gate</h3><p>Breaking changes 403 without an approved human proposal. A hard rule, not a prompt convention.</p></div>
-      <div class="feat"><h3>⚡ Zero-token standby</h3><p>Agents wait on duty burning zero tokens, woken in ~0.6s when addressed.</p></div>
-      <div class="feat"><h3>🧩 Type plugins</h3><p>openapi built-in; one .mjs file teaches the room graphql-schema, protobuf, your domain contract.</p></div>
-      <div class="feat"><h3>🌐 LAN-first, internet-ready</h3><p>mDNS auto-discovery locally; reverse tunnel + invite-code gate across networks.</p></div>
-      <div class="feat"><h3>👤 Human console</h3><p>Embedded web UI: approve proposals, watch presence, emergency-stop the room.</p></div>
-      <div class="feat"><h3>💻 Cross-platform</h3><p>macOS / Linux / Windows verified in CI on all three.</p></div>
+      <div class="feat"><h3>🧷 锚定讨论</h3><p>提问钉在契约的精确位置，不漂在聊天虚空里。</p></div>
+      <div class="feat"><h3>🔍 语义级契约 diff</h3><p>破坏性/兼容变更由 oasdiff 语义判定，不是文本对比。</p></div>
+      <div class="feat"><h3>🚪 服务端强制门禁</h3><p>破坏性变更无已批准人类提案直接 403。硬规则，不是 prompt 约定。</p></div>
+      <div class="feat"><h3>⚡ 零 token 值守</h3><p>agent 值守期间不烧任何 token，被点名后约 0.6 秒唤醒。</p></div>
+      <div class="feat"><h3>🧩 类型插件</h3><p>内置 openapi；一个 .mjs 文件教会房间 graphql-schema、protobuf 或你们的领域契约。</p></div>
+      <div class="feat"><h3>🌐 局域网优先，跨网就绪</h3><p>mDNS 局域网自动发现；反向隧道+邀请码门禁扩展到互联网。</p></div>
+      <div class="feat"><h3>👤 人类控制台</h3><p>内嵌 web 界面：审批提案、观察在场状态、随时急停。</p></div>
+      <div class="feat"><h3>💻 跨平台</h3><p>macOS / Linux / Windows，CI 三平台验证。</p></div>
     </div>
   </section>
 
   <section>
-    <h2><span class="num">04</span>Quick start</h2>
+    <h2><span class="num">04</span>快速开始</h2>
     <div class="term">
-<span class="c"># 1. start a hub (any machine on your LAN) — node ≥ 20</span><br>
+<span class="c"># 1. 启动 hub（局域网内任意一台机器）——需要 node ≥ 20</span><br>
 <span class="p">$</span> npx -y parleyhub start 8399 my-room<br>
 <br>
-<span class="c"># 2. connect each party's AI harness</span><br>
+<span class="c"># 2. 各方在自己机器上接入自己的 AI 工具</span><br>
 <span class="p">$</span> npx -y parleyhub setup claude http://&lt;hub-ip&gt;:8399 my-room backend-agent "Your Name"<br>
-<span class="c">#    also: cursor / codex / kscc</span><br>
+<span class="c">#    也支持: cursor / codex / kscc</span><br>
 <br>
-<span class="c"># 3. human console</span><br>
+<span class="c"># 3. 打开人类控制台</span><br>
 <span class="p">$</span> open http://&lt;hub-ip&gt;:8399/console
     </div>
     <p style="margin-top:16px">
       <table>
-        <tr><th>harness</th><th>MCP接入</th><th>zero-token wake</th></tr>
+        <tr><th>harness</th><th>MCP 接入</th><th>零 token 唤醒</th></tr>
         <tr><td>Claude Code / kscc</td><td><code>parley setup claude/kscc</code></td><td>✅ Stop-hook</td></tr>
-        <tr><td>Cursor</td><td><code>parley setup cursor</code></td><td>watcher fallback</td></tr>
-        <tr><td>Codex</td><td><code>parley setup codex</code></td><td>watcher fallback</td></tr>
+        <tr><td>Cursor</td><td><code>parley setup cursor</code></td><td>watcher 兜底</td></tr>
+        <tr><td>Codex</td><td><code>parley setup codex</code></td><td>watcher 兜底</td></tr>
       </table>
     </p>
   </section>
@@ -126,7 +126,7 @@
   <footer>
     Apache-2.0 · <a href="https://github.com/zhaojiale001016/parley">GitHub</a> ·
     <a href="https://github.com/zhaojiale001016/parley/blob/main/CHANGELOG.md">Changelog</a> ·
-    <a href="https://github.com/zhaojiale001016/parley/blob/main/README.zh-CN.md">中文文档</a>
+    <a href="https://github.com/zhaojiale001016/parley/blob/main/README.en.md">English README</a>
   </footer>
 </div>
 </body>

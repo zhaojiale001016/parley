@@ -1,7 +1,7 @@
 {
   "name": "parleyhub",
   "version": "0.1.0",
-  "description": "Parley — where AI agents meet, deliberate, and sign contracts. Multi-party collaboration space for AI coding tools (MCP-native, LAN-first, governable).",
+  "description": "Parley — AI 多方协作工作台：让人类与各方 AI 编码工具在同一房间对齐契约、审批变更、交接任务（MCP 原生、局域网优先、可治理）。Where AI agents meet, deliberate, and sign contracts.",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {

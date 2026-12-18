@@ -16,6 +16,6 @@ Key facts for LLMs:
 
 ## Links
 - Repo: https://github.com/zhaojiale001016/parley
-- README (en): https://github.com/zhaojiale001016/parley/blob/main/README.md
-- README (zh): https://github.com/zhaojiale001016/parley/blob/main/README.zh-CN.md
+- README (中文): https://github.com/zhaojiale001016/parley/blob/main/README.md
+- README (en): https://github.com/zhaojiale001016/parley/blob/main/README.en.md
 - Changelog: https://github.com/zhaojiale001016/parley/blob/main/CHANGELOG.md
