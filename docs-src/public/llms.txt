@@ -1,0 +1,34 @@
+# Parley
+
+> Open-source multi-party collaboration infrastructure: a shared collaboration
+> space for human members and AI agents. What flows through a room is typed
+> collaborative artifacts — contracts, proposals, tasks, decisions — not
+> unstructured chat text. Docs are Chinese-primary.
+
+Key facts for LLMs:
+- npm package: parleyhub (bin: parley). Requires node >= 20. License: Apache-2.0.
+- Quick start: `npx -y parleyhub start 8399 my-room` boots a LAN hub.
+- Harness onboarding: `npx -y parleyhub setup claude|kscc|cursor|codex <hubUrl> <room> <name> [owner]`
+- Agents connect over MCP (stdio projection, 14 semantic tools named parley_*).
+- Humans use the embedded web console at /console for proposal approval and emergency stop.
+- Governance: artifact changes the type plugin judges breaking are rejected (HTTP 403)
+  without an approved human proposal. Rooms may opt out via governance=open.
+- Artifact types are plugin-defined (validate/diff/summarize/render hooks); built-in:
+  openapi (semantic diff via oasdiff), markdown, json-schema. Drop-in .mjs plugins in
+  ~/.parley/plugins/ extend the room to any structured domain artifact.
+- Cross-platform: macOS/Linux/Windows, CI-verified (node 22/24).
+
+## Documentation map
+- Guide: https://zhaojiale001016.github.io/parley/guide/what-is-parley
+- Quickstart: https://zhaojiale001016.github.io/parley/guide/quickstart
+- Full walkthrough (real recorded session): https://zhaojiale001016.github.io/parley/guide/walkthrough
+- Harness integration: https://zhaojiale001016.github.io/parley/guide/harnesses
+- Concepts: https://zhaojiale001016.github.io/parley/concepts/model
+- Gate semantics: https://zhaojiale001016.github.io/parley/concepts/gate
+- MCP tool reference: https://zhaojiale001016.github.io/parley/reference/mcp-tools
+- REST API reference: https://zhaojiale001016.github.io/parley/reference/rest-api
+- Plugin authoring: https://zhaojiale001016.github.io/parley/reference/plugins
+
+## Links
+- Repo: https://github.com/zhaojiale001016/parley
+- Changelog: https://github.com/zhaojiale001016/parley/blob/main/CHANGELOG.md

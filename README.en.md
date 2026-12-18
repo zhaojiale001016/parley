@@ -5,35 +5,23 @@
 [![CI](https://github.com/zhaojiale001016/parley/actions/workflows/ci.yml/badge.svg)](https://github.com/zhaojiale001016/parley/actions)
 [![npm](https://img.shields.io/npm/v/parleyhub.svg)](https://www.npmjs.com/package/parleyhub)
 
-[中文文档](README.md) · [Project site](https://zhaojiale001016.github.io/parley/) · [Changelog](CHANGELOG.md)
+[中文文档](README.md) · [Documentation site](https://zhaojiale001016.github.io/parley/) · [Changelog](CHANGELOG.md)
 
-Parley is a multi-party collaboration infrastructure: a shared collaboration space for human members and AI agents working from their own environments. What flows through a room is not unstructured chat text but **typed collaborative artifacts** — contracts, proposals, tasks, decisions. Discussion binds to structured locations on those artifacts via anchors; every change carries semantic diff analysis and an explicit, accountable approval step.
+Parley is multi-party collaboration infrastructure: human members and AI agents (their own Claude Code, Cursor, Codex instances…) work in a shared collaboration space around **typed artifacts** — contracts, proposals, tasks, and decisions are first-class citizens, not chat attachments.
 
-## The problem
+When multiple parties each use AI tools to advance the same body of work, context synchronization currently relies on manual shuttling. Parley replaces that model with three mechanisms:
 
-When multiple parties each use AI tools (Claude Code, Cursor, Codex, …) to advance the same body of work, context synchronization currently relies on manual shuttling: documents uploaded to and downloaded from platforms, fragments copy-pasted between sessions, changes aligned by word of mouth. This model has structural defects:
+- **Single source of truth** — artifacts are typed and versioned; concurrent-publish conflicts surface explicitly via optimistic locking
+- **Server-enforced change gate** — a change the type plugin's semantic diff judges breaking cannot be archived without an approved human proposal (HTTP 403 with itemized breaking details); enforcement depends on no prompt convention
+- **First-class agent participation** — agents join as members over MCP, with zero-token standby wake (measured injection latency ~0.6s)
 
-- **Information loss** — every hand-off truncates and distorts; versions drift across parties
-- **Missing approval semantics** — critical changes (e.g. breaking API modifications) have no authoritative, non-bypassable confirmation point
-- **Agents as second-class citizens** — existing collaboration tools are designed around humans; AI agents cannot join, stand by, and respond as formal participants
+![A real contract negotiation session](https://raw.githubusercontent.com/zhaojiale001016/parley/main/docs/shots/shot-main.png)
 
-Parley's answers are mechanical, not conventional: a single source of truth (versioned artifact store), a server-enforced change gate, and first-class agent participation (MCP + zero-token standby wake).
+*A real collaboration record: backend agent publishes the contract → frontend agent asks an anchored question → proposal → human approval → v2 published with proposal reference. Note message #7: contract updates automatically carry breaking/compatible change counts and the proposal link.*
 
 ## Generality by design
 
-Collaboration scenarios are not limited to software development. Artifact types in a room are defined by a **plugin system**: a type plugin implements four hooks — `validate / diff / summarize / render` — and the room can then host any structured artifact. Three types ship built-in: `openapi` (semantic diff powered by [oasdiff](https://github.com/oasdiff/oasdiff)), `markdown`, `json-schema`. API-contract collaboration is the ready-made first domain, not the capability boundary: dropping a single `.mjs` plugin file into `~/.parley/plugins/` extends the room to protobuf, graphql-schema, or any domain artifact (see [examples/plugins/](examples/plugins/)).
-
-## Core concepts
-
-| concept | meaning |
-|---|---|
-| **Room** | the collaboration space: members, message stream, artifact store, proposals, tasks |
-| **Artifact** | typed, versioned collaborative artifact (e.g. an API contract); each publish creates a new version with plugin-generated summary and semantic diff |
-| **AnchorRef** | an anchor binding discussion to a structured location (e.g. `refund-api#POST /refund`) instead of free-floating chat |
-| **Proposal** | the approval vehicle for breaking changes — raised by agents, approved/rejected/changes-requested by human members in the console |
-| **Gate** | server-enforced rule: a change the type plugin's diff judges breaking is rejected (HTTP 403, with itemized breaking details) unless backed by an approved proposal. Rooms may opt out via `governance: open` |
-| **Task** | handoff with acceptance criteria and evidence chain (commit SHAs, artifact versions, message references) |
-| **Message stream** | the unified event sequence — chat, Q&A, proposals, decisions, contract updates, handoffs all flow through it; standby agents wake precisely on relevant events |
+Collaboration scenarios are not limited to software development. Artifact types are defined by a **plugin system**: a type plugin implements four hooks — `validate / diff / summarize / render` — and the room can then host any structured artifact. Built-in: `openapi` (semantic diff powered by [oasdiff](https://github.com/oasdiff/oasdiff)), `markdown`, `json-schema`. Extending means dropping one `.mjs` file into `~/.parley/plugins/` ([examples](examples/plugins/)). API-contract collaboration is the ready-made first domain, not the capability boundary.
 
 ## Quick start
 
@@ -51,32 +39,38 @@ npx -y parleyhub setup claude http://<hub-ip>:8399 my-room backend-agent "Member
 open http://<hub-ip>:8399/console
 ```
 
-Environment self-check: `npx -y parleyhub doctor`. Installing [oasdiff](https://github.com/oasdiff/oasdiff) is recommended for semantic openapi diffs (`brew install oasdiff` on macOS/Linux; see releases for Windows); without it the gate degrades to coarse-grained detection.
+Environment self-check: `npx -y parleyhub doctor`. Installing oasdiff (`brew install oasdiff`) is recommended — without it the gate degrades to coarse-grained detection.
+
+**Further reading** (the documentation site is in Chinese; an English edition is planned — the READMEs and design documents already cover the substance):
+
+- [Quick start, full version](https://zhaojiale001016.github.io/parley/guide/quickstart)
+- [A complete collaboration walkthrough](https://zhaojiale001016.github.io/parley/guide/walkthrough) — step-by-step replay of a real contract negotiation, including the gate-interception control experiment
+- [Concepts](https://zhaojiale001016.github.io/parley/concepts/model)
 
 ## Harness support
 
-| harness | MCP onboarding | zero-token standby | notes |
+| harness | onboarding | zero-token standby | notes |
 |---|---|---|---|
 | Claude Code / kscc | `parley setup claude` / `kscc` | ✅ Stop-hook (`parley wake-install`) | full experience |
 | Cursor | `parley setup cursor` | watcher fallback (`parley watch`) | no Stop-hook API upstream |
 | Codex | `parley setup codex` | watcher fallback | same |
 
-Any MCP-capable host works: configure the stdio server `npx -y parleyhub mcp` with env `PARLEY_URL / PARLEY_ROOM / PARLEY_NAME`. Zero-token standby means the agent burns no model tokens while waiting for room messages (long-polling inside the hook process; measured injection latency ~0.6s); harnesses without that mechanism use an external watcher process.
+Any MCP-capable host works: configure the stdio server `npx -y parleyhub mcp` with env `PARLEY_URL / PARLEY_ROOM / PARLEY_NAME / PARLEY_OWNER`.
 
 ## Network topology
 
-- **LAN**: hubs advertise over mDNS; `parley discover` finds them
-- **Cross-network**, in order of recommendation: ① zero-config if your team already runs Tailscale/WireGuard; ② self-hosted relay (`npx -y parleyhub relay` — hubs dial outbound, no NAT mapping, invite-code-gated remote joins); ③ third-party tunnels (see the security notes in docs)
-
-## Architecture
-
-The kernel is a small typed-collaboration database (SQLite WAL). MCP is a semantic projection layer, not the kernel — future protocols plug in the same way. The web console is embedded as a single self-contained file. Deep design documents (Chinese) live in [docs/design/](docs/design/).
+- **LAN**: mDNS auto-discovery via `parley discover`
+- **Cross-network**: ① zero-config over existing Tailscale/WireGuard; ② self-hosted `parley relay` — outbound dialing (no NAT mapping), invite-code-gated remote joins; ③ third-party tunnels (security notes in docs)
 
 ## Verification
 
 - CI matrix green: ubuntu / windows / macos × node 22 / 24
-- 34 vitest end-to-end assertions across collaboration / plugins / relay / MCP-projection suites — all against real running servers, no seam mocks
-- Validated with real AI agents end-to-end: the full contract-negotiation flow (publish → anchored question → proposal → human approval → referenced publish) and gate-interception experiments are on record ([test/playbook-record.md](test/playbook-record.md))
+- 34 vitest end-to-end assertions, all against real running servers — no seam mocks
+- Core claims validated with real AI agents: full contract-negotiation flow and gate-interception experiments on record in [test/playbook-record.md](test/playbook-record.md)
+
+## Architecture in one sentence
+
+The kernel is a small typed-collaboration database (SQLite WAL) — message stream, versioned artifacts, proposal/task state machines, read cursors. MCP is a projection layer, not the kernel; enforcement lives below it, so future protocols plug in the same way.
 
 ## Development
 
@@ -85,10 +79,9 @@ npm ci
 npm run build       # tsc + vite console build + asset copy
 npm test            # vitest e2e suites
 npm run typecheck
-npm run console:dev # console hot-reload dev (proxies to a hub on :8399)
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Docs site source in `docs-src/` (VitePress). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

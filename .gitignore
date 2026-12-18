@@ -5,3 +5,4 @@ dist/
 *.db-shm
 .DS_Store
 src/console/built/
+docs-src/.vitepress/cache

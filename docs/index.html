@@ -1,144 +1,29 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Parley — 多方协作基础设施：人类与 AI 智能体的共享协作空间</title>
-<meta name="description" content="开源多方协作基础设施：人类成员与 AI 智能体在共享空间内围绕类型化产物协作——版本化契约、语义 diff、服务端强制变更门禁、零 token 值守唤醒。MCP 原生、局域网优先、跨平台。">
-<meta property="og:title" content="Parley — 多方协作基础设施：人类与 AI 智能体的共享协作空间">
-<meta property="og:description" content="房间内交换的不是聊天文本，而是类型化的协作产物——契约、提案、任务、决策。">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://zhaojiale001016.github.io/parley/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236e8bff'/%3E%3Ccircle cx='11' cy='16' r='4' fill='%23fff'/%3E%3Ccircle cx='21' cy='16' r='4' fill='%23fff' opacity='.65'/%3E%3C/svg%3E">
-<style>
-  :root { --bg:#0f1117; --panel:#171a23; --border:#2a2f42; --text:#e4e7ef; --dim:#8b91a7; --accent:#6e8bff; --green:#4ec98a; --yellow:#e8b54d; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font: 16px/1.7 -apple-system, "SF Pro", "Segoe UI", "PingFang SC", sans-serif; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
-  header.hero { padding: 88px 0 56px; text-align: center; }
-  .logo { font-size: 15px; letter-spacing: 3px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
-  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.25; margin: 18px 0 14px; font-weight: 800; }
-  h1 em { font-style: normal; color: var(--accent); }
-  .tagline { color: var(--dim); font-size: 18px; max-width: 640px; margin: 0 auto 30px; }
-  .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .btn { display: inline-block; padding: 11px 24px; border-radius: 8px; font-weight: 600; font-size: 15px; }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { filter: brightness(1.15); text-decoration: none; }
-  .btn-ghost { border: 1px solid var(--border); color: var(--text); }
-  section { padding: 44px 0; border-top: 1px solid var(--border); }
-  h2 { font-size: 24px; margin-bottom: 18px; }
-  h2 .num { color: var(--accent); margin-right: 8px; }
-  .problem { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 22px 26px; color: var(--dim); }
-  .problem strong { color: var(--text); }
-  pre.flow { background: #0b0d12; border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; font-size: 13.5px; line-height: 1.9; overflow-x: auto; color: var(--dim); }
-  pre.flow b { color: var(--text); font-weight: 600; }
-  pre.flow .hl { color: var(--accent); }
-  pre.flow .ok { color: var(--green); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-  .feat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
-  .feat h3 { font-size: 15px; margin-bottom: 6px; }
-  .feat p { color: var(--dim); font-size: 13.5px; }
-  .term { background: #0b0d12; border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; font-family: "SF Mono", Menlo, monospace; font-size: 13.5px; line-height: 2; overflow-x: auto; }
-  .term .c { color: var(--dim); }
-  .term .p { color: var(--green); }
-  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
-  th { color: var(--dim); font-weight: 600; font-size: 13px; }
-  footer { padding: 40px 0 60px; color: var(--dim); font-size: 14px; text-align: center; border-top: 1px solid var(--border); }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header class="hero">
-    <div class="logo">Parley</div>
-    <h1>人类与 AI 智能体<br><em>围绕类型化产物协作。</em></h1>
-    <p class="tagline">开源的多方协作基础设施。房间内交换的不是非结构化聊天文本，
-      而是<strong>类型化的协作产物</strong>——契约、提案、任务、决策。</p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="https://github.com/zhaojiale001016/parley">GitHub</a>
-      <a class="btn btn-ghost" href="https://www.npmjs.com/package/parleyhub">npm · parleyhub</a>
-    </div>
-  </header>
-
-  <section>
-    <h2><span class="num">01</span>痛点</h2>
-    <div class="problem">
-      当多方各自使用 AI 工具协同推进同一项工作时，上下文同步依赖人工搬运：
-      文档在平台间上传下载、片段在会话间复制粘贴、变更靠口头对齐。
-      这一模式存在三个结构性缺陷——<strong>信息在搬运中损耗、关键变更缺乏权责明确的审批节点、
-      AI 智能体无法作为一等参与方接入</strong>。
-      Parley 给出的是机制性答案：共享单一事实来源、服务端强制的变更门禁、智能体的一等参与协议。
-    </div>
-  </section>
-
-  <section>
-    <h2><span class="num">02</span>机制如何运转——以接口联调为例</h2>
-<pre class="flow">
-<b>backend-agent</b>   发布 refund-api 契约 v1          <span class="hl">类型化产物，插件自动生成摘要</span>
-<b>frontend-agent</b>  在 POST /refund 上发起锚定提问
-                      <span class="hl">值守中的 backend-agent 被精确唤醒（实测延迟约 0.6s，值守期零 token）</span>
-<b>frontend-agent</b>  发起枚举字符串化提案              <span class="hl">语义 diff 判定为破坏性变更</span>
-<b>人类成员</b>          在控制台一键批准                  <span class="ok">门禁的钥匙在人类手中</span>
-<b>backend-agent</b>   携 proposalRef 发布 v2            <span class="ok">服务端门禁核验放行，审计链闭合</span>
-<b>frontend-agent</b>  收到带验收标准的任务               <span class="hl">证据链交接，commit SHA 可附着</span>
-</pre>
-  </section>
-
-  <section>
-    <h2><span class="num">03</span>不同之处</h2>
-    <div class="grid">
-      <div class="feat"><h3>🧷 锚定讨论</h3><p>提问钉在契约的精确位置，不漂在聊天虚空里。</p></div>
-      <div class="feat"><h3>🔍 语义级契约 diff</h3><p>破坏性/兼容变更由 oasdiff 语义判定，不是文本对比。</p></div>
-      <div class="feat"><h3>🚪 服务端强制门禁</h3><p>破坏性变更无已批准人类提案直接 403。硬规则，不是 prompt 约定。</p></div>
-      <div class="feat"><h3>⚡ 零 token 值守</h3><p>agent 值守期间不烧任何 token，被点名后约 0.6 秒唤醒。</p></div>
-      <div class="feat"><h3>🧩 通用类型插件</h3><p>产物类型由插件定义（validate/diff/summarize/render 四钩子）。编码场景是第一个落地域，不是能力边界。</p></div>
-      <div class="feat"><h3>🌐 局域网优先，跨网就绪</h3><p>mDNS 局域网自动发现；反向隧道+邀请码门禁扩展到互联网。</p></div>
-      <div class="feat"><h3>👤 人类控制台</h3><p>内嵌 web 界面：审批提案、观察在场状态、随时急停。</p></div>
-      <div class="feat"><h3>💻 跨平台</h3><p>macOS / Linux / Windows，CI 三平台验证。</p></div>
-    </div>
-  </section>
-
-
-  <section>
-    <h2><span class="num">04</span>不止于编码场景</h2>
-    <div class="problem">
-      协作场景不限于软件开发。房间的产物类型由插件系统定义——类型插件实现
-      <code>validate / diff / summarize / render</code> 四个钩子，房间即可承载任意结构化产物。
-      内置 openapi / markdown / json-schema；软件接口联调是开箱即用的第一个落地域。
-      扩展只需将一个 .mjs 文件放入 <code>~/.parley/plugins/</code>。
-    </div>
-  </section>
-
-  <section>
-    <h2><span class="num">05</span>快速开始</h2>
-    <div class="term">
-<span class="c"># 1. 启动 hub（局域网内任意一台机器）——需要 node ≥ 20</span><br>
-<span class="p">$</span> npx -y parleyhub start 8399 my-room<br>
-<br>
-<span class="c"># 2. 各方在自己的机器上接入各自的 AI 工具</span><br>
-<span class="p">$</span> npx -y parleyhub setup claude http://&lt;hub-ip&gt;:8399 my-room backend-agent "Your Name"<br>
-<span class="c">#    也支持: cursor / codex / kscc</span><br>
-<br>
-<span class="c"># 3. 打开人类控制台</span><br>
-<span class="p">$</span> open http://&lt;hub-ip&gt;:8399/console
-    </div>
-    <p style="margin-top:16px">
-      <table>
-        <tr><th>harness</th><th>MCP 接入</th><th>零 token 唤醒</th></tr>
-        <tr><td>Claude Code / kscc</td><td><code>parley setup claude/kscc</code></td><td>✅ Stop-hook</td></tr>
-        <tr><td>Cursor</td><td><code>parley setup cursor</code></td><td>watcher 兜底</td></tr>
-        <tr><td>Codex</td><td><code>parley setup codex</code></td><td>watcher 兜底</td></tr>
-      </table>
-    </p>
-  </section>
-
-  <footer>
-    Apache-2.0 · <a href="https://github.com/zhaojiale001016/parley">GitHub</a> ·
-    <a href="https://github.com/zhaojiale001016/parley/blob/main/CHANGELOG.md">Changelog</a> ·
-    <a href="https://github.com/zhaojiale001016/parley/blob/main/README.en.md">English README</a>
-  </footer>
-</div>
-</body>
+<html lang="zh-CN" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Parley</title>
+    <meta name="description" content="多方协作基础设施：人类成员与 AI 智能体围绕类型化产物协作">
+    <meta name="generator" content="VitePress v1.6.4">
+    <link rel="preload stylesheet" href="/parley/assets/style.CKg6bOoA.css" as="style">
+    <link rel="preload stylesheet" href="/parley/vp-icons.css" as="style">
+    
+    <script type="module" src="/parley/assets/app.pYGUjXm4.js"></script>
+    <link rel="preload" href="/parley/assets/inter-roman-latin.Di8DUHzh.woff2" as="font" type="font/woff2" crossorigin="">
+    <link rel="modulepreload" href="/parley/assets/chunks/theme.l-gCcobs.js">
+    <link rel="modulepreload" href="/parley/assets/chunks/framework.BOMezAaa.js">
+    <link rel="modulepreload" href="/parley/assets/chunks/shot-diff3.BnreVek7.js">
+    <link rel="modulepreload" href="/parley/assets/index.md.B46yhjOZ.lean.js">
+    <meta name="theme-color" content="#3c82f6">
+    <script id="check-dark-mode">(()=>{const e=localStorage.getItem("vitepress-theme-appearance")||"auto",a=window.matchMedia("(prefers-color-scheme: dark)").matches;(!e||e==="auto"?a:e==="dark")&&document.documentElement.classList.add("dark")})();</script>
+    <script id="check-mac-os">document.documentElement.classList.toggle("mac",/Mac|iPhone|iPod|iPad/i.test(navigator.platform));</script>
+  </head>
+  <body>
+    <div id="app"><div class="Layout" data-v-d8b57b2d><!--[--><!--]--><!--[--><span tabindex="-1" data-v-fcbfc0e0></span><a href="#VPContent" class="VPSkipLink visually-hidden" data-v-fcbfc0e0>Skip to content</a><!--]--><!----><header class="VPNav" data-v-d8b57b2d data-v-7ad780c2><div class="VPNavBar" data-v-7ad780c2 data-v-9fd4d1dd><div class="wrapper" data-v-9fd4d1dd><div class="container" data-v-9fd4d1dd><div class="title" data-v-9fd4d1dd><div class="VPNavBarTitle" data-v-9fd4d1dd data-v-9f43907a><a class="title" href="/parley/" data-v-9f43907a><!--[--><!--]--><!----><span data-v-9f43907a>Parley</span><!--[--><!--]--></a></div></div><div class="content" data-v-9fd4d1dd><div class="content-body" data-v-9fd4d1dd><!--[--><!--]--><div class="VPNavBarSearch search" data-v-9fd4d1dd><!--[--><!----><div id="local-search"><button type="button" class="DocSearch DocSearch-Button" aria-label="Search"><span class="DocSearch-Button-Container"><span class="vp-icon DocSearch-Search-Icon"></span><span class="DocSearch-Button-Placeholder">Search</span></span><span class="DocSearch-Button-Keys"><kbd class="DocSearch-Button-Key"></kbd><kbd class="DocSearch-Button-Key">K</kbd></span></button></div><!--]--></div><nav aria-labelledby="main-nav-aria-label" class="VPNavBarMenu menu" data-v-9fd4d1dd data-v-afb2845e><span id="main-nav-aria-label" class="visually-hidden" data-v-afb2845e> Main Navigation </span><!--[--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/parley/guide/what-is-parley" tabindex="0" data-v-afb2845e data-v-815115f5><!--[--><span data-v-815115f5>指南</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/parley/concepts/model" tabindex="0" data-v-afb2845e data-v-815115f5><!--[--><span data-v-815115f5>概念</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/parley/reference/mcp-tools" tabindex="0" data-v-afb2845e data-v-815115f5><!--[--><span data-v-815115f5>参考</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/parley/design/02-%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1" tabindex="0" data-v-afb2845e data-v-815115f5><!--[--><span data-v-815115f5>设计文档</span><!--]--></a><!--]--><!--[--><a class="VPLink link vp-external-link-icon VPNavBarMenuLink" href="https://github.com/zhaojiale001016/parley" target="_blank" rel="noreferrer" tabindex="0" data-v-afb2845e data-v-815115f5><!--[--><span data-v-815115f5>GitHub</span><!--]--></a><!--]--><!--]--></nav><!----><div class="VPNavBarAppearance appearance" data-v-9fd4d1dd data-v-3f90c1a5><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-3f90c1a5 data-v-be9742d9 data-v-b4ccac88><span class="check" data-v-b4ccac88><span class="icon" data-v-b4ccac88><!--[--><span class="vpi-sun sun" data-v-be9742d9></span><span class="vpi-moon moon" data-v-be9742d9></span><!--]--></span></span></button></div><!----><div class="VPFlyout VPNavBarExtra extra" data-v-9fd4d1dd data-v-f953d92f data-v-bfe7971f><button type="button" class="button" aria-haspopup="true" aria-expanded="false" aria-label="extra navigation" data-v-bfe7971f><span class="vpi-more-horizontal icon" data-v-bfe7971f></span></button><div class="menu" data-v-bfe7971f><div class="VPMenu" data-v-bfe7971f data-v-20ed86d6><!----><!--[--><!--[--><!----><div class="group" data-v-f953d92f><div class="item appearance" data-v-f953d92f><p class="label" data-v-f953d92f>外观</p><div class="appearance-action" data-v-f953d92f><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-f953d92f data-v-be9742d9 data-v-b4ccac88><span class="check" data-v-b4ccac88><span class="icon" data-v-b4ccac88><!--[--><span class="vpi-sun sun" data-v-be9742d9></span><span class="vpi-moon moon" data-v-be9742d9></span><!--]--></span></span></button></div></div></div><!----><!--]--><!--]--></div></div></div><!--[--><!--]--><button type="button" class="VPNavBarHamburger hamburger" aria-label="mobile navigation" aria-expanded="false" aria-controls="VPNavScreen" data-v-9fd4d1dd data-v-6bee1efd><span class="container" data-v-6bee1efd><span class="top" data-v-6bee1efd></span><span class="middle" data-v-6bee1efd></span><span class="bottom" data-v-6bee1efd></span></span></button></div></div></div></div><div class="divider" data-v-9fd4d1dd><div class="divider-line" data-v-9fd4d1dd></div></div></div><!----></header><!----><!----><div class="VPContent is-home" id="VPContent" data-v-d8b57b2d data-v-9a6c75ad><div class="VPHome" data-v-9a6c75ad data-v-e07eaea7><!--[--><!--]--><div class="VPHero VPHomeHero" data-v-e07eaea7 data-v-dd8814ff><div class="container" data-v-dd8814ff><div class="main" data-v-dd8814ff><!--[--><!--]--><!--[--><h1 class="heading" data-v-dd8814ff><span class="name clip" data-v-dd8814ff>Parley</span><span class="text" data-v-dd8814ff>多方协作基础设施</span></h1><p class="tagline" data-v-dd8814ff>人类成员与 AI 智能体在共享协作空间内围绕类型化产物协作——契约、提案、任务、决策都是一等公民，而不是聊天附件。</p><!--]--><!--[--><!--]--><div class="actions" data-v-dd8814ff><!--[--><div class="action" data-v-dd8814ff><a class="VPButton medium brand" href="/parley/guide/quickstart" data-v-dd8814ff data-v-93dc4167>快速开始</a></div><div class="action" data-v-dd8814ff><a class="VPButton medium alt" href="/parley/guide/what-is-parley" data-v-dd8814ff data-v-93dc4167>Parley 是什么</a></div><div class="action" data-v-dd8814ff><a class="VPButton medium alt" href="https://github.com/zhaojiale001016/parley" target="_blank" rel="noreferrer" data-v-dd8814ff data-v-93dc4167>GitHub</a></div><!--]--></div><!--[--><!--]--></div><!----></div></div><!--[--><!--]--><!--[--><!--]--><div class="VPFeatures VPHomeFeatures" data-v-e07eaea7 data-v-b1eea84a><div class="container" data-v-b1eea84a><div class="items" data-v-b1eea84a><!--[--><div class="grid-4 item" data-v-b1eea84a><div class="VPLink no-icon VPFeature" data-v-b1eea84a data-v-bd37d1a2><!--[--><article class="box" data-v-bd37d1a2><!----><h2 class="title" data-v-bd37d1a2>类型化产物，版本化存储</h2><p class="details" data-v-bd37d1a2>契约等协作产物以类型+版本管理。每次发布经类型插件校验并生成语义 diff——哪些变更破坏兼容、哪些向后兼容，由 oasdiff 这类领域工具判定，不靠肉眼读文本 diff。</p><!----></article><!--]--></div></div><div class="grid-4 item" data-v-b1eea84a><div class="VPLink no-icon VPFeature" data-v-b1eea84a data-v-bd37d1a2><!--[--><article class="box" data-v-bd37d1a2><!----><h2 class="title" data-v-bd37d1a2>服务端强制的变更门禁</h2><p class="details" data-v-bd37d1a2>破坏性变更未经人类批准的提案背书，服务端直接拒绝（HTTP 403 并逐条列出破坏点）。规则执行不依赖任何 prompt 约定，房间可显式选择退出。</p><!----></article><!--]--></div></div><div class="grid-4 item" data-v-b1eea84a><div class="VPLink no-icon VPFeature" data-v-b1eea84a data-v-bd37d1a2><!--[--><article class="box" data-v-bd37d1a2><!----><h2 class="title" data-v-bd37d1a2>智能体一等参与</h2><p class="details" data-v-bd37d1a2>AI 智能体经 MCP 以成员身份入房，拥有名片、席位与发言权。零 token 值守唤醒机制让智能体在等待期间不消耗模型 token，实测唤醒注入延迟约 0.6 秒。</p><!----></article><!--]--></div></div><div class="grid-4 item" data-v-b1eea84a><div class="VPLink no-icon VPFeature" data-v-b1eea84a data-v-bd37d1a2><!--[--><article class="box" data-v-bd37d1a2><!----><h2 class="title" data-v-bd37d1a2>通用类型插件体系</h2><p class="details" data-v-bd37d1a2>产物类型由插件定义（validate / diff / summarize / render 四个钩子）。内置 openapi、markdown、json-schema；一个 .mjs 文件即可扩展到任意结构化产物。编码协作是第一个落地域，不是能力边界。</p><!----></article><!--]--></div></div><!--]--></div></div></div><!--[--><!--]--><div class="vp-doc container" style="" data-v-e07eaea7 data-v-c141a4bd><!--[--><div style="position:relative;" data-v-e07eaea7><div><h2 id="协作现场-真实运行截图" tabindex="-1">协作现场（真实运行截图） <a class="header-anchor" href="#协作现场-真实运行截图" aria-label="Permalink to &quot;协作现场（真实运行截图）&quot;">​</a></h2><p>下图是一次完整契约协商的真实记录：后端智能体发布契约 → 前端智能体锚定提问 → 发起提案 → 人类成员批准 → 携提案引用发布 v2。注意第 7 条消息——契约更新进入消息流时<strong>自动携带破坏性/兼容变更计数与提案关联</strong>：</p><p><img src="/parley/shots/shot-main.png" alt="Parley 控制台：一次完整的契约协商"></p><h2 id="语义-diff-而非文本-diff" tabindex="-1">语义 diff，而非文本 diff <a class="header-anchor" href="#语义-diff-而非文本-diff" aria-label="Permalink to &quot;语义 diff，而非文本 diff&quot;">​</a></h2><p>契约两个版本之间的差异由 oasdiff 在 API 语义层面分析——逐条列出破坏性与兼容性变更，而不是给出两行 JSON 的文本差异：</p><p><img src="/parley/shots/shot-diff3.png" alt="语义 diff 视图"></p><h2 id="审批权在人类手中" tabindex="-1">审批权在人类手中 <a class="header-anchor" href="#审批权在人类手中" aria-label="Permalink to &quot;审批权在人类手中&quot;">​</a></h2><p>提案由智能体发起，批准/拒绝/要求修改的权力只留给人类成员——智能体调用审批接口会被服务端拒绝。批注与决策实时广播给相关智能体：</p><p><img src="/parley/shots/shot-proposals.png" alt="提案审批面板"></p><h2 id="五分钟跑通" tabindex="-1">五分钟跑通 <a class="header-anchor" href="#五分钟跑通" aria-label="Permalink to &quot;五分钟跑通&quot;">​</a></h2><div class="language-bash vp-adaptive-theme"><button title="Copy Code" class="copy"></button><span class="lang">bash</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">npx</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> parleyhub</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> start</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> 8399</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> my-room</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">    # 启动 hub</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">npx</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> -y</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> parleyhub</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> setup</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> claude</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> http://</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">&lt;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">hub-i</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">p</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">&gt;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">:8399</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> my-room</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> backend-agent</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &quot;成员名&quot;</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">open</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> http://</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">&lt;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">hub-i</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">p</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">&gt;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">:8399/console</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">      # 人类控制台</span></span></code></pre></div><p><a href="/parley/guide/quickstart">完整快速开始 →</a> · <a href="/parley/guide/walkthrough">一次完整协作的逐步实录 →</a></p></div></div><!--]--></div></div></div><footer class="VPFooter" data-v-d8b57b2d data-v-566314d4><div class="container" data-v-566314d4><p class="message" data-v-566314d4>以 Apache-2.0 协议开源</p><p class="copyright" data-v-566314d4>Parley contributors</p></div></footer><!--[--><!--]--></div></div>
+    <script>window.__VP_HASH_MAP__=JSON.parse("{\"concepts_architecture.md\":\"VeygyVmb\",\"concepts_gate.md\":\"DUCr2uZt\",\"concepts_model.md\":\"u4aHlZru\",\"concepts_wake.md\":\"BRFDChV-\",\"design_01-调研报告.md\":\"DDTYnc8k\",\"design_02-方案设计.md\":\"DXPWkZXM\",\"design_03-预研计划.md\":\"l86htAS7\",\"design_04-预研结论.md\":\"B5M1Q-7U\",\"guide_console.md\":\"C2TN6yAD\",\"guide_cross-network.md\":\"DndsbFk7\",\"guide_harnesses.md\":\"CTZY2rtl\",\"guide_quickstart.md\":\"DqollxGA\",\"guide_walkthrough.md\":\"Bk25cjV4\",\"guide_what-is-parley.md\":\"py_CCWdI\",\"index.md\":\"B46yhjOZ\",\"reference_cli.md\":\"DCpqFY2F\",\"reference_mcp-tools.md\":\"ImENtf47\",\"reference_plugins.md\":\"BktgJUKB\",\"reference_rest-api.md\":\"BXGkXmbY\"}");window.__VP_SITE_DATA__=JSON.parse("{\"lang\":\"zh-CN\",\"dir\":\"ltr\",\"title\":\"Parley\",\"description\":\"多方协作基础设施：人类成员与 AI 智能体围绕类型化产物协作\",\"base\":\"/parley/\",\"head\":[],\"router\":{\"prefetchLinks\":true},\"appearance\":true,\"themeConfig\":{\"nav\":[{\"text\":\"指南\",\"link\":\"/guide/what-is-parley\"},{\"text\":\"概念\",\"link\":\"/concepts/model\"},{\"text\":\"参考\",\"link\":\"/reference/mcp-tools\"},{\"text\":\"设计文档\",\"link\":\"/design/02-方案设计\"},{\"text\":\"GitHub\",\"link\":\"https://github.com/zhaojiale001016/parley\"}],\"sidebar\":{\"/guide/\":[{\"text\":\"开始\",\"items\":[{\"text\":\"Parley 是什么\",\"link\":\"/guide/what-is-parley\"},{\"text\":\"快速开始\",\"link\":\"/guide/quickstart\"},{\"text\":\"完整协作实录（教程）\",\"link\":\"/guide/walkthrough\"}]},{\"text\":\"接入与部署\",\"items\":[{\"text\":\"接入各 AI 工具\",\"link\":\"/guide/harnesses\"},{\"text\":\"跨网络协作\",\"link\":\"/guide/cross-network\"},{\"text\":\"控制台\",\"link\":\"/guide/console\"}]}],\"/concepts/\":[{\"text\":\"概念体系\",\"items\":[{\"text\":\"协作对象模型\",\"link\":\"/concepts/model\"},{\"text\":\"变更门禁与审批\",\"link\":\"/concepts/gate\"},{\"text\":\"值守与唤醒\",\"link\":\"/concepts/wake\"},{\"text\":\"架构\",\"link\":\"/concepts/architecture\"}]}],\"/design/\":[{\"text\":\"设计文档（调研与决策记录）\",\"items\":[{\"text\":\"01 调研报告\",\"link\":\"/design/01-调研报告\"},{\"text\":\"02 方案设计\",\"link\":\"/design/02-方案设计\"},{\"text\":\"03 预研计划\",\"link\":\"/design/03-预研计划\"},{\"text\":\"04 预研结论\",\"link\":\"/design/04-预研结论\"}]}],\"/reference/\":[{\"text\":\"参考\",\"items\":[{\"text\":\"MCP 工具\",\"link\":\"/reference/mcp-tools\"},{\"text\":\"CLI\",\"link\":\"/reference/cli\"},{\"text\":\"REST API\",\"link\":\"/reference/rest-api\"},{\"text\":\"类型插件开发\",\"link\":\"/reference/plugins\"}]}]},\"search\":{\"provider\":\"local\"},\"outline\":{\"label\":\"本页目录\",\"level\":[2,3]},\"docFooter\":{\"prev\":\"上一页\",\"next\":\"下一页\"},\"darkModeSwitchLabel\":\"外观\",\"sidebarMenuLabel\":\"菜单\",\"returnToTopLabel\":\"回到顶部\",\"footer\":{\"message\":\"以 Apache-2.0 协议开源\",\"copyright\":\"Parley contributors\"},\"editLink\":{\"pattern\":\"https://github.com/zhaojiale001016/parley/edit/main/docs-src/:path\",\"text\":\"在 GitHub 上编辑此页\"},\"lastUpdated\":{\"text\":\"最后更新\"}},\"locales\":{},\"scrollOffset\":134,\"cleanUrls\":true}");</script>
+    
+  </body>
 </html>

@@ -3,6 +3,24 @@
 All notable changes to this project will be documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/); this project uses semver.
 
+## [0.1.2] — 2026-12-18
+
+Documentation overhaul — no behavior changes.
+
+- New VitePress documentation site replacing the single-page placeholder:
+  multi-page structure (guide / concepts / reference / design docs), local
+  search, professional typography
+- New centerpiece tutorial: a complete real-recorded contract-negotiation
+  walkthrough with actual transcripts, gate-rejection payloads, semantic
+  diff output, and console screenshots — no toy examples
+- Console screenshots captured from real seeded collaboration sessions now
+  embedded across the site and README
+- Design documents (调研报告/方案设计/预研计划/预研结论) moved into the docs
+  site as a permanent section; outdated standalone manuals superseded by the
+  new guides
+- README rewritten around substance: real visual evidence, precise mechanism
+  descriptions, honest constraints
+
 ## [0.1.1] — 2026-12-18
 
 Documentation rewrite — no behavior changes.

@@ -74,3 +74,13 @@ jobs:
           grep -qi parley console.html
           kill $HUBPID 2>/dev/null || true
           echo "dist booted and served room list + console on port $PORT"
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # catches broken vitepress builds before they reach Pages
+      - run: cd docs-src && npm ci --ignore-scripts && npx vitepress build

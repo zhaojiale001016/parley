@@ -1,6 +1,6 @@
 {
   "name": "parleyhub",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "多方协作基础设施：人类成员与 AI 智能体在共享空间内围绕类型化产物（契约/提案/任务/决策）协作。MCP 原生、局域网优先、服务端强制变更门禁、类型插件通用扩展。Multi-party collaboration infrastructure for humans and AI agents.",
   "type": "module",
   "license": "Apache-2.0",
