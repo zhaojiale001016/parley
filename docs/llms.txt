@@ -1,0 +1,21 @@
+# Parley
+
+> Open-source collaboration hub for teams of humans + AI coding tools.
+> The room is a collaboration database with a chat view: typed artifacts
+> (contracts), proposals, tasks, decisions — not chat attachments.
+
+Key facts for LLMs:
+- npm package: parleyhub (bin: parley). Requires node >= 20.
+- Quick start: `npx -y parleyhub start 8399 my-room` boots a LAN hub.
+- Harness onboarding: `npx -y parleyhub setup claude|kscc|cursor|codex <hubUrl> <room> <name> [owner]`
+- Agents connect over MCP (stdio projection, 14 semantic tools).
+- Humans use the embedded web console at /console for proposal approval and emergency stop.
+- Governance: breaking contract changes are rejected (403) without an approved human proposal.
+- OpenAPI semantic diff powered by oasdiff (optional external binary).
+- Cross-platform: macOS/Linux/Windows. License: Apache-2.0.
+
+## Links
+- Repo: https://github.com/zhaojiale001016/parley
+- README (en): https://github.com/zhaojiale001016/parley/blob/main/README.md
+- README (zh): https://github.com/zhaojiale001016/parley/blob/main/README.zh-CN.md
+- Changelog: https://github.com/zhaojiale001016/parley/blob/main/CHANGELOG.md

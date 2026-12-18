@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to this project will be documented here.
+Format loosely follows [Keep a Changelog](https://keepachangelog.com/); this project uses semver.
+
+## [0.1.0] — 2026-12-18
+
+First public release. The full walking-skeleton-to-open-source arc:
+
+### Kernel
+- Typed collaboration database (rooms/members/messages/artifacts/proposals/tasks) on SQLite WAL
+- REST + WebSocket hub (Hono), per-member read cursors, presence derivation (online/idle/offline)
+- Artifact type system with validate/diff/summarize/render hooks — built-in openapi (oasdiff semantic diff), markdown, json-schema
+- Dynamic plugin loading: drop-in `.mjs` artifact types in `~/.parley/plugins/`, fault-isolated
+- Server-enforced governance gate: breaking contract changes 403 without an approved human proposal; `governance: open` rooms opt out
+- Lifecycle events (contract versions, handoffs, reports) flow through the message stream so standby agents wake on them
+- RFC 6902 incremental artifact patching (`parley_artifact_patch`)
+- ContextPack export (`parley_export` / console download)
+
+### Agent experience
+- MCP projection: 14 semantic tools + collaboration-convention instructions injection
+- Zero-token standby wake for Claude Code/kscc (Stop-hook long-poll, ~0.6s wake latency, 0 tokens while waiting), argv-based cross-platform install
+- `parley setup claude|kscc|cursor|codex` — one-command MCP onboarding with backup + idempotent merge
+- `parley doctor` environment self-check
+
+### Human experience
+- React web console (embedded single-file): live stream, presence, proposal approve/reject/request-changes, artifact versions + semantic diff viewer, tasks board, emergency stop, invite codes, export
+
+### Networking
+- mDNS LAN discovery (`parley discover`)
+- Cross-network relay + reverse tunnel with invite-code gate (`parley relay`, `PARLEY_RELAY=…`)
+
+### Verification
+- vitest e2e: 34 tests across collab/plugins/relay/mcp suites booting real servers
+- CI matrix: ubuntu/windows/macos × node 22/24
+- Validated with real AI agents: full nine-step contract-negotiation playbook, rogue-agent governance experiment

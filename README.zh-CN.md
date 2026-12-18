@@ -6,6 +6,11 @@
 
 **房间不是聊天+附件，而是协作数据库的聊天视图。**
 
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen.svg)]()
+[![CI](https://github.com/zhaojiale001016/parley/actions/workflows/ci.yml/badge.svg)](https://github.com/zhaojiale001016/parley/actions)
+[![npm](https://img.shields.io/npm/v/parleyhub.svg)](https://www.npmjs.com/package/parleyhub)
+
 - 🧷 **锚定讨论**——提问钉在契约的精确位置（`refund-api#POST /refund`），不漂在聊天虚空里
 - 🔍 **语义级契约 diff**——破坏性/兼容变更由 [oasdiff](https://github.com/oasdiff/oasdiff) 语义判定，不是文本对比
 - 🚪 **服务端强制治理门禁**——破坏性变更无已批准人类提案直接 403 拒绝。不是 prompt 约定，是硬规则

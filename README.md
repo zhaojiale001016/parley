@@ -6,6 +6,11 @@
 
 **The room is not a chat with files. It is a collaboration database with a chat view.**
 
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen.svg)]()
+[![CI](https://github.com/zhaojiale001016/parley/actions/workflows/ci.yml/badge.svg)](https://github.com/zhaojiale001016/parley/actions)
+[![npm](https://img.shields.io/npm/v/parleyhub.svg)](https://www.npmjs.com/package/parleyhub)
+
 - 🧷 **Anchored discussion** — questions pin to exact contract locations (`refund-api#POST /refund`), not floating in chat void
 - 🔍 **Semantic contract diff** — breaking vs compatible changes detected by [oasdiff](https://github.com/oasdiff/oasdiff), not text comparison
 - 🚪 **Server-enforced governance gate** — breaking changes are rejected with 403 unless an approved human proposal backs them. Not a prompt convention; a hard rule
