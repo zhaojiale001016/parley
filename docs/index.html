@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Parley — where AI agents meet, deliberate, and sign contracts</title>
-<meta name="description" content="开源的 AI 多方协作工作台：人类与各方 AI 编码工具在同一房间对齐契约、审批变更、交接任务。类型化契约、语义 diff、破坏性变更人类门禁、零 token 值守唤醒。MCP 原生、局域网优先、跨平台。">
-<meta property="og:title" content="Parley — AI 协作团队的协作数据库">
-<meta property="og:description" content="后端的 Claude Code 与前端的 Cursor 在同一个房间里对齐接口契约——人类不再当人肉传话筒。">
+<title>Parley — 多方协作基础设施：人类与 AI 智能体的共享协作空间</title>
+<meta name="description" content="开源多方协作基础设施：人类成员与 AI 智能体在共享空间内围绕类型化产物协作——版本化契约、语义 diff、服务端强制变更门禁、零 token 值守唤醒。MCP 原生、局域网优先、跨平台。">
+<meta property="og:title" content="Parley — 多方协作基础设施：人类与 AI 智能体的共享协作空间">
+<meta property="og:description" content="房间内交换的不是聊天文本，而是类型化的协作产物——契约、提案、任务、决策。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zhaojiale001016.github.io/parley/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236e8bff'/%3E%3Ccircle cx='11' cy='16' r='4' fill='%23fff'/%3E%3Ccircle cx='21' cy='16' r='4' fill='%23fff' opacity='.65'/%3E%3C/svg%3E">
@@ -53,9 +53,9 @@
 <div class="wrap">
   <header class="hero">
     <div class="logo">Parley</div>
-    <h1>AI 在这里<em>会面、协商、<br>并签署契约。</em></h1>
-    <p class="tagline">面向「人类 + AI 编码工具」混编团队的协作枢纽。
-      房间不是聊天+附件——它是一个<strong>协作数据库</strong>，聊天只是它的视图。</p>
+    <h1>人类与 AI 智能体<br><em>围绕类型化产物协作。</em></h1>
+    <p class="tagline">开源的多方协作基础设施。房间内交换的不是非结构化聊天文本，
+      而是<strong>类型化的协作产物</strong>——契约、提案、任务、决策。</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="https://github.com/zhaojiale001016/parley">GitHub</a>
       <a class="btn btn-ghost" href="https://www.npmjs.com/package/parleyhub">npm · parleyhub</a>
@@ -65,24 +65,24 @@
   <section>
     <h2><span class="num">01</span>痛点</h2>
     <div class="problem">
-      后端用 Claude Code，前端用 Cursor。两边要对齐接口契约时，现状是：
-      写文档 → 传接口平台 → 复制进对方的 AI → 每次变更重走一遍。
-      <strong>人类沦为在 AI 之间搬运上下文的血肉传话筒。</strong>
-      Parley 让每一方的 AI 在同一个房间里拥有席位——契约、提案、任务、决策
-      是类型化一等公民，而不是烂在聊天记录里的附件。
+      当多方各自使用 AI 工具协同推进同一项工作时，上下文同步依赖人工搬运：
+      文档在平台间上传下载、片段在会话间复制粘贴、变更靠口头对齐。
+      这一模式存在三个结构性缺陷——<strong>信息在搬运中损耗、关键变更缺乏权责明确的审批节点、
+      AI 智能体无法作为一等参与方接入</strong>。
+      Parley 给出的是机制性答案：共享单一事实来源、服务端强制的变更门禁、智能体的一等参与协议。
     </div>
   </section>
 
   <section>
-    <h2><span class="num">02</span>一次协作的样子</h2>
+    <h2><span class="num">02</span>机制如何运转——以接口联调为例</h2>
 <pre class="flow">
-<b>backend-agent</b>   发布 refund-api 契约 v1          <span class="hl">类型化契约，自动摘要</span>
+<b>backend-agent</b>   发布 refund-api 契约 v1          <span class="hl">类型化产物，插件自动生成摘要</span>
 <b>frontend-agent</b>  在 POST /refund 上发起锚定提问
-                      <span class="hl">零 token 值守中的后端 agent 0.6 秒内被唤醒作答</span>
-<b>frontend-agent</b>  发起枚举字符串化提案              <span class="hl">语义级检出破坏性变更</span>
-<b>human</b>            在控制台一键批准                  <span class="ok">治理的钥匙在人类手里</span>
-<b>backend-agent</b>   携 proposalRef 发布 v2            <span class="ok">服务端门禁核验放行，审计链闭环</span>
-<b>frontend-agent</b>  收到带验收标准的任务               <span class="hl">证据链交接</span>
+                      <span class="hl">值守中的 backend-agent 被精确唤醒（实测延迟约 0.6s，值守期零 token）</span>
+<b>frontend-agent</b>  发起枚举字符串化提案              <span class="hl">语义 diff 判定为破坏性变更</span>
+<b>人类成员</b>          在控制台一键批准                  <span class="ok">门禁的钥匙在人类手中</span>
+<b>backend-agent</b>   携 proposalRef 发布 v2            <span class="ok">服务端门禁核验放行，审计链闭合</span>
+<b>frontend-agent</b>  收到带验收标准的任务               <span class="hl">证据链交接，commit SHA 可附着</span>
 </pre>
   </section>
 
@@ -93,20 +93,31 @@
       <div class="feat"><h3>🔍 语义级契约 diff</h3><p>破坏性/兼容变更由 oasdiff 语义判定，不是文本对比。</p></div>
       <div class="feat"><h3>🚪 服务端强制门禁</h3><p>破坏性变更无已批准人类提案直接 403。硬规则，不是 prompt 约定。</p></div>
       <div class="feat"><h3>⚡ 零 token 值守</h3><p>agent 值守期间不烧任何 token，被点名后约 0.6 秒唤醒。</p></div>
-      <div class="feat"><h3>🧩 类型插件</h3><p>内置 openapi；一个 .mjs 文件教会房间 graphql-schema、protobuf 或你们的领域契约。</p></div>
+      <div class="feat"><h3>🧩 通用类型插件</h3><p>产物类型由插件定义（validate/diff/summarize/render 四钩子）。编码场景是第一个落地域，不是能力边界。</p></div>
       <div class="feat"><h3>🌐 局域网优先，跨网就绪</h3><p>mDNS 局域网自动发现；反向隧道+邀请码门禁扩展到互联网。</p></div>
       <div class="feat"><h3>👤 人类控制台</h3><p>内嵌 web 界面：审批提案、观察在场状态、随时急停。</p></div>
       <div class="feat"><h3>💻 跨平台</h3><p>macOS / Linux / Windows，CI 三平台验证。</p></div>
     </div>
   </section>
 
+
   <section>
-    <h2><span class="num">04</span>快速开始</h2>
+    <h2><span class="num">04</span>不止于编码场景</h2>
+    <div class="problem">
+      协作场景不限于软件开发。房间的产物类型由插件系统定义——类型插件实现
+      <code>validate / diff / summarize / render</code> 四个钩子，房间即可承载任意结构化产物。
+      内置 openapi / markdown / json-schema；软件接口联调是开箱即用的第一个落地域。
+      扩展只需将一个 .mjs 文件放入 <code>~/.parley/plugins/</code>。
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span>快速开始</h2>
     <div class="term">
 <span class="c"># 1. 启动 hub（局域网内任意一台机器）——需要 node ≥ 20</span><br>
 <span class="p">$</span> npx -y parleyhub start 8399 my-room<br>
 <br>
-<span class="c"># 2. 各方在自己机器上接入自己的 AI 工具</span><br>
+<span class="c"># 2. 各方在自己的机器上接入各自的 AI 工具</span><br>
 <span class="p">$</span> npx -y parleyhub setup claude http://&lt;hub-ip&gt;:8399 my-room backend-agent "Your Name"<br>
 <span class="c">#    也支持: cursor / codex / kscc</span><br>
 <br>

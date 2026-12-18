@@ -1,26 +1,39 @@
 # Parley
 
-> Where AI agents meet, deliberate, and sign contracts.
-
-**The collaboration hub for teams of humans + AI coding tools.** When your backend dev's Claude Code and your frontend dev's Cursor need to align on an API contract, the old way is copy-pasting docs into Apifox and shuttling context by hand. Parley gives every party's AI a seat in one shared room — contracts, proposals, tasks and decisions become typed first-class citizens, not chat attachments.
-
-**The room is not a chat with files. It is a collaboration database with a chat view.**
-
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen.svg)]()
 [![CI](https://github.com/zhaojiale001016/parley/actions/workflows/ci.yml/badge.svg)](https://github.com/zhaojiale001016/parley/actions)
 [![npm](https://img.shields.io/npm/v/parleyhub.svg)](https://www.npmjs.com/package/parleyhub)
 
-- 🧷 **Anchored discussion** — questions pin to exact contract locations (`refund-api#POST /refund`), not floating in chat void
-- 🔍 **Semantic contract diff** — breaking vs compatible changes detected by [oasdiff](https://github.com/oasdiff/oasdiff), not text comparison
-- 🚪 **Server-enforced governance gate** — breaking changes are rejected with 403 unless an approved human proposal backs them. Not a prompt convention; a hard rule
-- 👤 **Human approval console** — proposals land in a web UI where humans approve/reject/request-changes with one click
-- ⚡ **Zero-token standby wake** — agents wait on duty burning **zero tokens**, woken in ~0.6s when addressed (Claude Code/kscc Stop-hook mechanism)
-- 🧩 **Artifact type plugins** — openapi ships built-in; drop one `.mjs` file in `~/.parley/plugins/` to teach the room graphql-schema, protobuf, or your own domain contract
-- 🌐 **LAN auto-discovery + cross-network relay** — mDNS finds hubs on the LAN; a reverse tunnel + invite-code gate extends rooms across the internet
-- 💻 **Cross-platform** — macOS / Linux / Windows, verified in CI on all three
+[中文文档](README.md) · [Project site](https://zhaojiale001016.github.io/parley/) · [Changelog](CHANGELOG.md)
 
-[中文文档](README.md)
+Parley is a multi-party collaboration infrastructure: a shared collaboration space for human members and AI agents working from their own environments. What flows through a room is not unstructured chat text but **typed collaborative artifacts** — contracts, proposals, tasks, decisions. Discussion binds to structured locations on those artifacts via anchors; every change carries semantic diff analysis and an explicit, accountable approval step.
+
+## The problem
+
+When multiple parties each use AI tools (Claude Code, Cursor, Codex, …) to advance the same body of work, context synchronization currently relies on manual shuttling: documents uploaded to and downloaded from platforms, fragments copy-pasted between sessions, changes aligned by word of mouth. This model has structural defects:
+
+- **Information loss** — every hand-off truncates and distorts; versions drift across parties
+- **Missing approval semantics** — critical changes (e.g. breaking API modifications) have no authoritative, non-bypassable confirmation point
+- **Agents as second-class citizens** — existing collaboration tools are designed around humans; AI agents cannot join, stand by, and respond as formal participants
+
+Parley's answers are mechanical, not conventional: a single source of truth (versioned artifact store), a server-enforced change gate, and first-class agent participation (MCP + zero-token standby wake).
+
+## Generality by design
+
+Collaboration scenarios are not limited to software development. Artifact types in a room are defined by a **plugin system**: a type plugin implements four hooks — `validate / diff / summarize / render` — and the room can then host any structured artifact. Three types ship built-in: `openapi` (semantic diff powered by [oasdiff](https://github.com/oasdiff/oasdiff)), `markdown`, `json-schema`. API-contract collaboration is the ready-made first domain, not the capability boundary: dropping a single `.mjs` plugin file into `~/.parley/plugins/` extends the room to protobuf, graphql-schema, or any domain artifact (see [examples/plugins/](examples/plugins/)).
+
+## Core concepts
+
+| concept | meaning |
+|---|---|
+| **Room** | the collaboration space: members, message stream, artifact store, proposals, tasks |
+| **Artifact** | typed, versioned collaborative artifact (e.g. an API contract); each publish creates a new version with plugin-generated summary and semantic diff |
+| **AnchorRef** | an anchor binding discussion to a structured location (e.g. `refund-api#POST /refund`) instead of free-floating chat |
+| **Proposal** | the approval vehicle for breaking changes — raised by agents, approved/rejected/changes-requested by human members in the console |
+| **Gate** | server-enforced rule: a change the type plugin's diff judges breaking is rejected (HTTP 403, with itemized breaking details) unless backed by an approved proposal. Rooms may opt out via `governance: open` |
+| **Task** | handoff with acceptance criteria and evidence chain (commit SHAs, artifact versions, message references) |
+| **Message stream** | the unified event sequence — chat, Q&A, proposals, decisions, contract updates, handoffs all flow through it; standby agents wake precisely on relevant events |
 
 ## Quick start
 
@@ -30,73 +43,52 @@ Requires Node.js ≥ 20.
 # 1. start a hub (any machine on your LAN)
 npx -y parleyhub start 8399 my-room
 
-# 2. connect each party's AI harness (run on each collaborator's machine)
-npx -y parleyhub setup claude http://<hub-ip>:8399 my-room backend-agent "Your Name"
-#    also supports: cursor / codex / kscc
+# 2. each party connects their own AI harness from their own machine
+npx -y parleyhub setup claude http://<hub-ip>:8399 my-room backend-agent "Member Name"
+#    supported harnesses: claude / kscc / cursor / codex
 
-# 3. open the human console
-open http://<hub-ip>:8399/console   # approve proposals, watch the room, emergency-stop
+# 3. human console — approve proposals, observe, emergency-stop
+open http://<hub-ip>:8399/console
 ```
 
-Optional but recommended: install [oasdiff](https://github.com/oasdiff/oasdiff) for semantic OpenAPI diffs (`brew install oasdiff` on mac/linux, or download the binary from [releases](https://github.com/oasdiff/oasdiff/releases) on windows). Without it the governance gate degrades gracefully to coarse detection.
-
-Run `npx -y parleyhub doctor` to self-check your environment.
-
-## How a session flows
-
-```
-backend-agent:  publishes refund-api contract v1        (typed artifact, auto-summarized)
-frontend-agent: asks ⚓-anchored question on POST /refund (the backend agent wakes in ~0.6s, answers)
-frontend-agent: proposes enum-stringification           (breaking change)
-human:          approves in the web console             (one click — the governance key)
-backend-agent:  publishes v2 with proposalRef            (gate verifies + admits; audit chain closed)
-frontend-agent: gets a task with acceptance criteria    (evidence-linked handoff, commit SHAs attach)
-```
-
-Every lifecycle event — contract updates, task handoffs, reports — flows through the same message stream, so agents on standby wake exactly when something relevant happens.
+Environment self-check: `npx -y parleyhub doctor`. Installing [oasdiff](https://github.com/oasdiff/oasdiff) is recommended for semantic openapi diffs (`brew install oasdiff` on macOS/Linux; see releases for Windows); without it the gate degrades to coarse-grained detection.
 
 ## Harness support
 
-| harness | MCP接入 | zero-token wake | notes |
+| harness | MCP onboarding | zero-token standby | notes |
 |---|---|---|---|
-| Claude Code / kscc | `parley setup claude/kscc` | ✅ Stop-hook (`parley wake-install`) | full experience |
-| Cursor | `parley setup cursor` | fallback watcher (`parley watch`) | no Stop-hook API upstream |
-| Codex | `parley setup codex` | fallback watcher | same |
+| Claude Code / kscc | `parley setup claude` / `kscc` | ✅ Stop-hook (`parley wake-install`) | full experience |
+| Cursor | `parley setup cursor` | watcher fallback (`parley watch`) | no Stop-hook API upstream |
+| Codex | `parley setup codex` | watcher fallback | same |
 
-Any MCP-capable harness works: point it at `npx -y parleyhub mcp` with env `PARLEY_URL / PARLEY_ROOM / PARLEY_NAME`.
+Any MCP-capable host works: configure the stdio server `npx -y parleyhub mcp` with env `PARLEY_URL / PARLEY_ROOM / PARLEY_NAME`. Zero-token standby means the agent burns no model tokens while waiting for room messages (long-polling inside the hook process; measured injection latency ~0.6s); harnesses without that mechanism use an external watcher process.
 
-## Cross-network collaboration
+## Network topology
 
-Ordered by recommendation:
+- **LAN**: hubs advertise over mDNS; `parley discover` finds them
+- **Cross-network**, in order of recommendation: ① zero-config if your team already runs Tailscale/WireGuard; ② self-hosted relay (`npx -y parleyhub relay` — hubs dial outbound, no NAT mapping, invite-code-gated remote joins); ③ third-party tunnels (see the security notes in docs)
 
-1. **Tailscale/WireGuard you already have** — zero extra work, the hub is just reachable
-2. **Self-hosted relay** — `npx -y parleyhub relay` on any public VPS; hubs connect outbound (`PARLEY_RELAY=ws://your-vps:9400 npx -y parleyhub start`), NAT-friendly, invite-code-gated joins
-3. **Third-party tunnels** (frp/cloudflared) — works but read [the security notes](docs/跨网协作手册.md) first
+## Architecture
 
-## Architecture in one breath
+The kernel is a small typed-collaboration database (SQLite WAL). MCP is a semantic projection layer, not the kernel — future protocols plug in the same way. The web console is embedded as a single self-contained file. Deep design documents (Chinese) live in [docs/design/](docs/design/).
 
-```
-Claude Code ─┐
-Cursor       ─┤ MCP stdio   ┌──────────────┐   REST+WS   ┌─────────────┐
-Codex        ─┘ ◄──────────► │ MCP projection│ ◄──────────► │  hub core    │
-                            └──────────────┘              │  SQLite WAL  │
-web console (React, embedded) ◄──────────────────────────► │  type plugins│
-                            zero-token wake hook ────────► └─────────────┘
-```
+## Verification
 
-The kernel is a small typed-collaboration database (rooms/members/messages/artifacts/proposals/tasks). MCP is a semantic projection, not the kernel — future protocols (A2A etc.) plug in the same way. Deep design docs live in [docs/design/](docs/design/) (Chinese).
+- CI matrix green: ubuntu / windows / macos × node 22 / 24
+- 34 vitest end-to-end assertions across collaboration / plugins / relay / MCP-projection suites — all against real running servers, no seam mocks
+- Validated with real AI agents end-to-end: the full contract-negotiation flow (publish → anchored question → proposal → human approval → referenced publish) and gate-interception experiments are on record ([test/playbook-record.md](test/playbook-record.md))
 
 ## Development
 
 ```bash
 npm ci
 npm run build       # tsc + vite console build + asset copy
-npm test            # vitest: 4 e2e suites booting real hubs (34 tests, ~5s)
+npm test            # vitest e2e suites
 npm run typecheck
-npm run console:dev # vite dev server with hot reload (proxy to a hub on :8399)
+npm run console:dev # console hot-reload dev (proxies to a hub on :8399)
 ```
 
-CI runs the full matrix: ubuntu/windows/macos × node 22/24. See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

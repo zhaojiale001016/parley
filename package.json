@@ -1,7 +1,7 @@
 {
   "name": "parleyhub",
-  "version": "0.1.0",
-  "description": "Parley — AI 多方协作工作台：让人类与各方 AI 编码工具在同一房间对齐契约、审批变更、交接任务（MCP 原生、局域网优先、可治理）。Where AI agents meet, deliberate, and sign contracts.",
+  "version": "0.1.1",
+  "description": "多方协作基础设施：人类成员与 AI 智能体在共享空间内围绕类型化产物（契约/提案/任务/决策）协作。MCP 原生、局域网优先、服务端强制变更门禁、类型插件通用扩展。Multi-party collaboration infrastructure for humans and AI agents.",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {

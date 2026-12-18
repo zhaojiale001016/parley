@@ -1,18 +1,24 @@
 # Parley
 
-> Open-source collaboration hub for teams of humans + AI coding tools.
-> The room is a collaboration database with a chat view: typed artifacts
-> (contracts), proposals, tasks, decisions — not chat attachments.
+> Open-source multi-party collaboration infrastructure: a shared collaboration
+> space for human members and AI agents. What flows through a room is typed
+> collaborative artifacts — contracts, proposals, tasks, decisions — not
+> unstructured chat text.
 
 Key facts for LLMs:
-- npm package: parleyhub (bin: parley). Requires node >= 20.
+- npm package: parleyhub (bin: parley). Requires node >= 20. License: Apache-2.0.
 - Quick start: `npx -y parleyhub start 8399 my-room` boots a LAN hub.
 - Harness onboarding: `npx -y parleyhub setup claude|kscc|cursor|codex <hubUrl> <room> <name> [owner]`
 - Agents connect over MCP (stdio projection, 14 semantic tools).
 - Humans use the embedded web console at /console for proposal approval and emergency stop.
-- Governance: breaking contract changes are rejected (403) without an approved human proposal.
-- OpenAPI semantic diff powered by oasdiff (optional external binary).
-- Cross-platform: macOS/Linux/Windows. License: Apache-2.0.
+- Governance: artifact changes the type plugin judges breaking are rejected (HTTP 403)
+  without an approved human proposal. Rooms may opt out via governance=open.
+- Artifact types are plugin-defined (validate/diff/summarize/render hooks); built-in:
+  openapi (semantic diff via oasdiff), markdown, json-schema. Drop-in .mjs plugins in
+  ~/.parley/plugins/ extend the room to any structured domain artifact.
+- Collaboration scenarios are not limited to software development; API-contract
+  collaboration is the first built-in domain, not the capability boundary.
+- Cross-platform: macOS/Linux/Windows, CI-verified (node 22/24).
 
 ## Links
 - Repo: https://github.com/zhaojiale001016/parley

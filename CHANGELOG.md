@@ -3,6 +3,18 @@
 All notable changes to this project will be documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/); this project uses semver.
 
+## [0.1.1] — 2026-12-18
+
+Documentation rewrite — no behavior changes.
+
+- All user-facing copy rewritten in objective, general-purpose framing:
+  positioning is multi-party collaboration infrastructure (not limited to
+  coding scenarios); the artifact type plugin system is presented as the
+  generality mechanism, with API-contract collaboration as the first
+  built-in domain rather than the boundary
+- Fixed npm bin normalization (`dist/cli.js`, not `./`-prefixed) — bin
+  now survives publish validation
+
 ## [0.1.0] — 2026-12-18
 
 First public release. The full walking-skeleton-to-open-source arc:
