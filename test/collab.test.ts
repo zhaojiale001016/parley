@@ -137,6 +137,11 @@ describe("任务闭环与生命周期消息", () => {
     expect(rep.data.status).toBe("review");
     expect(rep.data.evidence[0].ref).toBe("a1b2c3d");
   });
+  it("未指派广播任务不崩溃（schema NOT NULL 兼容）", async () => {
+    const t = await be.call("POST", "/tasks", { title: "广播任务", acceptanceCriteria: ["谁接都行"] });
+    expect(t.status).toBe(201);
+    expect(t.data.to).toBeUndefined();
+  });
   it("生命周期事件全部进入消息流（唤醒依赖）", async () => {
     const all = await human.call("GET", "/messages?after=0&limit=300");
     const msgs = all.data.messages;

@@ -263,7 +263,7 @@ export class Repo {
       acceptanceCriteria: input.acceptanceCriteria ?? [], status: "open", evidence: [], createdAt: t, updatedAt: t,
     };
     this.db.prepare("INSERT INTO tasks (id, room_id, title, description, sender, assignee, acceptance_criteria, status, evidence, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'open', '[]', ?, ?)")
-      .run(task.id, roomId, task.title, task.description ?? null, task.from, task.to ?? null,
+      .run(task.id, roomId, task.title, task.description ?? null, task.from, task.to ?? "",
         JSON.stringify(task.acceptanceCriteria), t, t);
     return task;
   }
@@ -295,7 +295,7 @@ export class Repo {
   private toTask(t: any): Task {
     return {
       id: t.id, roomId: t.room_id, title: t.title, description: t.description ?? undefined,
-      from: t.sender, to: t.assignee, acceptanceCriteria: JSON.parse(t.acceptance_criteria),
+      from: t.sender, to: t.assignee || undefined, acceptanceCriteria: JSON.parse(t.acceptance_criteria),
       status: t.status, evidence: JSON.parse(t.evidence), createdAt: t.created_at, updatedAt: t.updated_at,
     };
   }

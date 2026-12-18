@@ -30,8 +30,8 @@ function errStatus(e: unknown): number {
 }
 
 const CONSOLE_PATHS = [
-  join(dirname(fileURLToPath(import.meta.url)), "../console/index.html"),
-  join(process.cwd(), "src/console/index.html"),
+  join(dirname(fileURLToPath(import.meta.url)), "../console/index.html"), // installed dist layout
+  join(process.cwd(), "src/console/built/index.html"), // repo dev after vite build
 ];
 
 export function createApp(service: CollabService, repo: Repo): Hono {
